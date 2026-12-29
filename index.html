@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="上班打卡" />
   <title>上班打卡</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=20261228-1" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=20261228-1" />
 </head>
 <body>
   <noscript>
@@ -27,7 +27,7 @@
       <p class="auth-copy" data-i18n="setupCopy">输入用户名和 4 位数字密码。同步码会自动和这个用户名连接。</p>
       <form class="auth-form" id="setupAccountForm">
         <label class="field-label" for="setupUsername" data-i18n="usernameLabel">用户名</label>
-        <input class="auth-input" id="setupUsername" type="text" autocomplete="username" placeholder="Jocelyn" data-i18n-placeholder="usernamePlaceholder" />
+        <input class="auth-input" id="setupUsername" type="text" autocomplete="username" placeholder="" data-i18n-placeholder="usernamePlaceholder" />
         <label class="field-label" for="setupPassword" data-i18n="passwordLabel">4 位数字密码</label>
         <input class="auth-input pin-input" id="setupPassword" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••" data-i18n-placeholder="pinPlaceholder" />
         <button class="primary-button auth-submit" type="submit" data-i18n="setupButton">创建账号</button>
@@ -38,13 +38,13 @@
       <p class="eyebrow" data-i18n="loginEyebrow">欢迎回来</p>
       <h1 data-i18n="loginTitle">用户名</h1>
       <form class="auth-form" id="loginUsernameForm">
-        <input class="auth-input" id="loginUsername" type="text" autocomplete="username" placeholder="Jocelyn" data-i18n-placeholder="usernamePlaceholder" />
+        <input class="auth-input" id="loginUsername" type="text" autocomplete="username" placeholder="" data-i18n-placeholder="usernamePlaceholder" />
         <button class="primary-button auth-submit" type="submit" data-i18n="nextButton">下一步</button>
       </form>
     </div>
 
     <div class="auth-card phone-login-card" id="loginPasswordView" hidden>
-      <p class="eyebrow" id="loginPasswordEyebrow">Jocelyn</p>
+      <p class="eyebrow" id="loginPasswordEyebrow"></p>
       <h1 data-i18n="enterPasswordTitle">输入密码</h1>
       <div class="pin-dots" id="pinDots" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
@@ -68,10 +68,59 @@
     </div>
   </section>
 
+  <section class="manager-shell" id="managerShell" hidden>
+    <header class="manager-header">
+      <div>
+        <p class="eyebrow" data-i18n="managerAccountEyebrow">Manager Account</p>
+        <h1 data-i18n="managerDashboardTitle">User Management</h1>
+        <p class="manager-dashboard-copy" data-i18n="managerDashboardCopy">Add users, open their work records, reset passwords, or remove accounts.</p>
+      </div>
+      <button class="text-button danger-text-button" id="managerSignOutButton" type="button" data-i18n="signOutButton">Sign Out</button>
+    </header>
+
+    <main class="manager-dashboard">
+      <section class="card manager-create-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="addUserEyebrow">New Account</p>
+            <h2 data-i18n="addUserTitle">Add a user</h2>
+          </div>
+          <strong class="manager-user-count" id="managerUserCount">0</strong>
+        </div>
+        <form class="manager-create-form" id="managerCreateUserForm">
+          <label>
+            <span data-i18n="usernameLabel">Username</span>
+            <input class="auth-input" id="managerNewUsername" type="text" autocomplete="off" maxlength="40" required />
+          </label>
+          <label>
+            <span data-i18n="passwordLabel">4 digit Password</span>
+            <input class="auth-input pin-input" id="managerNewPassword" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required />
+          </label>
+          <button class="primary-button" type="submit" data-i18n="addUserButton">Add User</button>
+        </form>
+      </section>
+
+      <section class="card manager-users-card">
+        <div class="manager-users-toolbar">
+          <div>
+            <p class="eyebrow" data-i18n="usersEyebrow">Accounts</p>
+            <h2 data-i18n="usersTitle">Users</h2>
+          </div>
+          <input class="cloud-input manager-search" id="managerUserSearch" type="search" autocomplete="off" data-i18n-placeholder="searchUsersPlaceholder" placeholder="Search users" />
+        </div>
+        <div class="manager-user-list" id="managerUserList" aria-live="polite"></div>
+      </section>
+    </main>
+  </section>
+
   <div class="app-shell" id="appShell" hidden>
+    <div class="manager-user-banner" id="managerUserBanner" hidden>
+      <button class="text-button" id="managerBackToUsersButton" type="button" data-i18n="backToUsersButton">Back to Users</button>
+      <span data-i18n="viewingUserLabel">Viewing</span>
+      <strong id="managerViewingUsername">--</strong>
+    </div>
     <header class="topbar" aria-label="应用顶部信息" data-i18n-aria-label="topbarAria">
       <div>
-        <p class="eyebrow" id="connectionStatus">本地离线存储</p>
         <h1 data-i18n="appHeading">公主请上班！</h1>
       </div>
       <div class="topbar-actions">
@@ -131,29 +180,6 @@
             <input class="cloud-input" id="managerPasswordInput" type="password" inputmode="numeric" autocomplete="off" placeholder="密码" data-i18n-placeholder="managerPasswordPlaceholder" aria-label="老赖操控密码" data-i18n-aria-label="managerPasswordLabel" />
             <button class="text-button" type="submit" data-i18n="managerUnlockButton">开启</button>
           </form>
-          <div class="manager-actions" id="managerActions" hidden>
-            <button class="text-button" id="resetClockInButton" type="button" data-i18n="resetClockInButton">重新上班</button>
-            <button class="text-button" id="editDurationButton" type="button" data-i18n="editDurationButton">修改工时</button>
-          </div>
-          <form class="duration-editor" id="durationEditor" hidden>
-            <label>
-              <span data-i18n="workStartLabel">开始</span>
-              <input class="cloud-input" id="workStartInput" type="time" required />
-            </label>
-            <label>
-              <span data-i18n="workEndLabel">结束</span>
-              <input class="cloud-input" id="workEndInput" type="time" required />
-            </label>
-            <label>
-              <span data-i18n="workStartTwoLabel">第二段开始</span>
-              <input class="cloud-input" id="workStartTwoInput" type="time" />
-            </label>
-            <label>
-              <span data-i18n="workEndTwoLabel">第二段结束</span>
-              <input class="cloud-input" id="workEndTwoInput" type="time" />
-            </label>
-            <button class="text-button" type="submit" data-i18n="saveDurationButton">保存</button>
-          </form>
         </div>
 
         <p class="hint" id="installHint" data-i18n="installHint">在 iPhone Safari 中点击“分享” → “添加到主屏幕”，即可像 App 一样使用。</p>
@@ -172,6 +198,14 @@
         </button>
 
         <div class="summary-details" id="summaryDetails" hidden>
+          <div class="calendar-toolbar">
+            <button class="calendar-nav-button" id="summaryPreviousMonthButton" type="button" aria-label="Previous month" data-i18n-aria-label="previousMonthButton">‹</button>
+            <label class="month-picker">
+              <span data-i18n="viewMonthLabel">查看月份</span>
+              <input class="cloud-input" id="summaryMonthInput" type="month" />
+            </label>
+            <button class="calendar-nav-button" id="summaryNextMonthButton" type="button" aria-label="Next month" data-i18n-aria-label="nextMonthButton">›</button>
+          </div>
           <div class="period-summary-grid">
             <article class="period-panel" aria-labelledby="monthSummaryTitle">
               <div class="period-panel-heading">
@@ -190,8 +224,28 @@
                   <span data-i18n="salaryDueLabel">应付工资</span>
                   <strong id="monthlySalaryDue">--</strong>
                 </div>
+                <div>
+                  <span data-i18n="amountPaidLabel">已付金额</span>
+                  <strong id="monthlyAmountPaid">--</strong>
+                </div>
+                <div>
+                  <span data-i18n="amountUnpaidLabel">未付金额</span>
+                  <strong id="monthlyAmountUnpaid">--</strong>
+                </div>
               </div>
               <div class="month-calendar" id="monthlyCalendar" aria-label="Monthly work calendar"></div>
+              <div class="calendar-legend" aria-label="Calendar color legend">
+                <span><i class="legend-swatch paid"></i><span data-i18n="paidDateLegend">已付</span></span>
+                <span><i class="legend-swatch unpaid"></i><span data-i18n="unpaidDateLegend">未付</span></span>
+                <span><i class="legend-swatch default"></i><span data-i18n="noWorkLegend">无记录</span></span>
+              </div>
+              <form class="payment-editor" id="paymentEditor" hidden>
+                <label>
+                  <span data-i18n="actualPaidLabel">实际已付金额</span>
+                  <input class="cloud-input" id="actualPaidInput" type="number" min="0" step="0.01" inputmode="decimal" required />
+                </label>
+                <button class="text-button" type="submit" data-i18n="savePaidAmountButton">保存已付金额</button>
+              </form>
               <button class="text-button pay-toggle-button" id="markMonthPaidButton" type="button" hidden data-i18n="markMonthPaidButton">标记本月已发工资</button>
             </article>
 
@@ -219,20 +273,80 @@
       </section>
 
       <section class="card history-card" aria-labelledby="historyTitle">
-        <div class="section-heading compact">
-          <div>
-            <p class="eyebrow" data-i18n="recordsEyebrow">记录</p>
-            <h2 id="historyTitle" data-i18n="historyTitle">历史记录</h2>
-          </div>
+        <button class="summary-toggle" id="historyToggleButton" type="button" aria-expanded="false" aria-controls="historyDetails">
+          <span>
+            <span class="eyebrow" data-i18n="recordsEyebrow">记录</span>
+            <span class="summary-toggle-title" id="historyTitle" data-i18n="historyTitle">历史记录</span>
+          </span>
+          <span class="summary-toggle-meta">
+            <span class="cloud-arrow" id="historyArrow" aria-hidden="true">⌄</span>
+          </span>
+        </button>
+
+        <div class="history-details" id="historyDetails" hidden>
           <div class="toolbar-buttons">
             <button class="text-button" id="cloudSyncButton" type="button" data-i18n="cloudSyncButton">同步云端</button>
             <button class="text-button" id="exportButton" type="button" data-i18n="exportButton">导出 CSV</button>
+            <button class="text-button" id="exportJsonButton" type="button" data-i18n="exportJsonButton">导出备份</button>
+            <button class="text-button" id="importJsonButton" type="button" data-i18n="importJsonButton">导入备份</button>
+            <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
           </div>
-        </div>
 
-        <div class="history-list" id="historyList" aria-live="polite"></div>
+          <div class="history-browser">
+          <div class="calendar-toolbar">
+            <button class="calendar-nav-button" id="historyPreviousMonthButton" type="button" aria-label="Previous month" data-i18n-aria-label="previousMonthButton">‹</button>
+            <label class="month-picker">
+              <span data-i18n="viewMonthLabel">查看月份</span>
+              <input class="cloud-input" id="historyMonthInput" type="month" />
+            </label>
+            <button class="calendar-nav-button" id="historyNextMonthButton" type="button" aria-label="Next month" data-i18n-aria-label="nextMonthButton">›</button>
+          </div>
+          <div class="history-calendar" id="historyCalendar" aria-label="Work record calendar" data-i18n-aria-label="historyCalendarAria"></div>
+          <div class="calendar-legend" aria-label="Calendar color legend">
+            <span><i class="legend-swatch paid"></i><span data-i18n="paidDateLegend">已付</span></span>
+            <span><i class="legend-swatch unpaid"></i><span data-i18n="unpaidDateLegend">未付</span></span>
+            <span><i class="legend-swatch default"></i><span data-i18n="noWorkLegend">无记录</span></span>
+          </div>
 
-        <div class="cloud-sync" id="cloudSyncPanel">
+          <section class="selected-record" id="selectedRecordPanel" aria-live="polite">
+            <div class="selected-record-heading">
+              <div>
+                <p class="eyebrow" data-i18n="selectedDateLabel">所选日期</p>
+                <h3 id="selectedRecordDate">--</h3>
+              </div>
+              <strong class="history-duration" id="selectedRecordDuration">--</strong>
+            </div>
+            <p class="history-meta" id="selectedRecordMeta"></p>
+            <p class="selected-record-empty" id="selectedRecordEmpty" data-i18n="noRecordForDate">当天没有工作记录。</p>
+
+            <form class="duration-editor history-duration-editor" id="durationEditor" hidden>
+              <input id="workDateInput" type="hidden" />
+              <label>
+                <span data-i18n="workStartLabel">开始</span>
+                <input class="cloud-input" id="workStartInput" type="time" required />
+              </label>
+              <label>
+                <span data-i18n="workEndLabel">结束</span>
+                <input class="cloud-input" id="workEndInput" type="time" required />
+              </label>
+              <label>
+                <span data-i18n="workStartTwoLabel">第二段开始</span>
+                <input class="cloud-input" id="workStartTwoInput" type="time" />
+              </label>
+              <label>
+                <span data-i18n="workEndTwoLabel">第二段结束</span>
+                <input class="cloud-input" id="workEndTwoInput" type="time" />
+              </label>
+              <div class="record-editor-actions">
+                <button class="text-button" id="resetClockInButton" type="button" hidden data-i18n="resetClockInButton">重新上班</button>
+                <button class="text-button danger-text-button" id="deleteSelectedRecordButton" type="button" hidden data-i18n="deleteButton">删除</button>
+                <button class="text-button save-record-button" type="submit" data-i18n="saveDurationButton">保存</button>
+              </div>
+            </form>
+          </section>
+          </div>
+
+          <div class="cloud-sync" id="cloudSyncPanel">
           <button class="cloud-toggle" id="cloudToggleButton" type="button" aria-expanded="false">
             <span class="cloud-sync-status">
               <span class="cloud-dot" id="cloudDot" aria-hidden="true"></span>
@@ -262,8 +376,8 @@
               <a class="cloud-console-link" id="cloudConsoleLink" href="#" target="_blank" rel="noopener" hidden data-i18n="cloudConsoleLink">查看数据</a>
             </div>
           </div>
+          </div>
         </div>
-
       </section>
     </main>
   </div>
@@ -275,7 +389,7 @@
     <button id="reloadButton" type="button" data-i18n="reloadButton">立即更新</button>
   </div>
   
-  <script src="./cloud-config.js" defer></script>
-  <script src="./script.js" defer></script>
+  <script src="./cloud-config.js?v=20261228-1" defer></script>
+  <script src="./script.js?v=20261228-1" defer></script>
 </body>
 </html>

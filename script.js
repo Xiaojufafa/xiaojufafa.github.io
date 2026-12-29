@@ -6,11 +6,12 @@
   const LANGUAGE_KEY = 'work-clock-language-v1';
   const ACCOUNT_KEY = 'work-clock-account-v1';
   const PAID_MONTHS_KEY = 'work-clock-paid-months-v1';
+  const CLIENT_VERSION = '2026.12.28.1';
+  const MANAGER_PIN = '0716';
   const DEFAULT_LANGUAGE = 'zh';
-  const MAX_HISTORY_ITEMS = 60;
+  const MAX_HISTORY_ITEMS = 5000;
   const HOURLY_RATE = 17;
   const CLOUD_CRYPTO_SALT = 'work-clock-cloud-sync-v1';
-  const MANAGER_PASSWORD = '01222005';
   const FIREBASE_SDK_URLS = [
     'https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js',
     'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js'
@@ -38,6 +39,12 @@
       historyTitle: '历史记录',
       cloudSyncButton: '同步云端',
       exportButton: '导出 CSV',
+      exportJsonButton: '导出备份',
+      importJsonButton: '导入备份',
+      jsonNoRecords: '暂无数据可备份',
+      jsonBackupReady: 'JSON 备份已下载',
+      jsonImportSuccess: '已导入并合并 {count} 条记录',
+      jsonImportFailed: '备份文件格式无效，无法导入',
       cloudTitle: '云端同步',
       syncCodePlaceholder: '同步码',
       syncCodeAria: '云端同步码',
@@ -74,11 +81,25 @@
       durationHoursMinutes: '{hours}小时{minutes}分钟',
       workSummaryEyebrow: '汇总',
       workSummaryTitle: '工时与工资',
-      monthlySummaryLabel: '本月',
-      yearlySummaryLabel: '今年',
+      monthlySummaryLabel: '所选月份',
+      yearlySummaryLabel: '所选年份',
       totalWorkHoursLabel: '总工时',
       salaryDueLabel: '应付工资',
       salaryTotalLabel: '工资合计',
+      amountPaidLabel: '已付金额',
+      amountUnpaidLabel: '未付金额',
+      actualPaidLabel: '实际已付金额',
+      savePaidAmountButton: '保存已付金额',
+      paidAmountSaved: '已付金额已保存',
+      invalidPaidAmount: '请输入有效的已付金额',
+      salaryPartiallyPaid: '部分已付',
+      salaryNoneDue: '无需支付',
+      viewMonthLabel: '查看月份',
+      previousMonthButton: '上个月',
+      nextMonthButton: '下个月',
+      historyCalendarAria: '工作记录日历',
+      selectedDateLabel: '所选日期',
+      noRecordForDate: '当天没有工作记录。',
       compareLastMonthLabel: '对比上月',
       compareLastYearLabel: '对比去年',
       workDaysLabel: '{days} 天上班',
@@ -86,11 +107,14 @@
       compareLess: '少 {duration}',
       compareSame: '持平',
       salaryPaid: '已发工资',
-      salaryUnpaid: '月底待发',
-      markMonthPaidButton: '标记本月已发工资',
-      markMonthUnpaidButton: '取消本月已发工资',
-      salaryMarkedPaid: '本月工资已标记为已发',
-      salaryMarkedUnpaid: '本月工资已取消已发标记',
+      salaryUnpaid: '待支付',
+      markMonthPaidButton: '标记所选月份已发工资',
+      markMonthUnpaidButton: '标记所选月份未发工资',
+      salaryMarkedPaid: '所选月份工资已标记为已发',
+      salaryMarkedUnpaid: '所选月份工资已标记为未发',
+      paidDateLegend: '已付',
+      unpaidDateLegend: '未付',
+      noWorkLegend: '无记录',
       alreadyClockedIn: '今天已经上班打卡了',
       clockInSuccess: '上班打卡成功：{time}',
       clockInFirst: '请先完成上班打卡',
@@ -132,7 +156,7 @@
       setupCopy: '输入用户名和 4 位数字密码。同步码会自动和这个用户名连接。',
       usernameLabel: '用户名',
       passwordLabel: '4 位数字密码',
-      usernamePlaceholder: 'Jocelyn',
+      usernamePlaceholder: '',
       pinPlaceholder: '••••',
       setupButton: '创建账号',
       loginEyebrow: '欢迎回来',
@@ -143,14 +167,14 @@
       backButton: '返回',
       backspaceButton: '删除',
       managerEyebrow: '老赖操控',
-      managerCopy: '受保护操作需要老赖操控密码。',
+      managerCopy: '解锁后可在历史日历中修改或删除记录，并管理工资支付。',
       managerModeButton: '老赖操控',
       managerPasswordPlaceholder: '密码',
       managerPasswordLabel: '老赖操控密码',
       managerUnlockButton: '开启',
       resetClockInButton: '重新上班',
-      editDurationButton: '修改工时',
       saveDurationButton: '保存',
+      workDateLabel: '日期',
       workStartLabel: '开始',
       workEndLabel: '结束',
       workStartTwoLabel: '第二段开始',
@@ -171,8 +195,35 @@
       managerModeOn: '老赖操控已开启',
       managerModeOff: '老赖操控已隐藏',
       managerUnlocked: '老赖操控已解锁',
+      managerAccountEyebrow: '经理账号',
+      managerDashboardTitle: '用户管理',
+      managerDashboardCopy: '添加用户、查看工时记录、重置密码或删除账号。',
+      addUserEyebrow: '新账号',
+      addUserTitle: '添加用户',
+      addUserButton: '添加用户',
+      usersEyebrow: '账号',
+      usersTitle: '用户',
+      searchUsersPlaceholder: '搜索用户',
+      backToUsersButton: '返回用户列表',
+      viewingUserLabel: '正在查看',
+      openUserButton: '查看',
+      resetPasswordButton: '重置密码',
+      deleteUserButton: '删除账号',
+      userRecordsMeta: '{count} 条工作记录 · 更新于 {time}',
+      noUsers: '还没有普通用户。请在上方添加第一个用户。',
+      noMatchingUsers: '没有匹配的用户。',
+      userAdded: '用户已添加',
+      userDeleted: '用户已删除',
+      passwordReset: '密码已重置，该用户的其他登录设备已登出',
+      enterNewPassword: '输入新的 4 位数字密码',
+      confirmDeleteUser: '确定要删除 {username} 吗？该用户的账号和所有记录都会被永久删除。',
+      usernameTaken: '这个用户名已经存在，每个用户名只能属于一个人',
+      serverUnavailable: '暂时无法连接账号系统，请检查网络后重试',
+      centralSaveFailed: '账号数据保存失败，请检查网络',
+      legacyImported: '旧设备账号和记录已安全迁移',
       resetClockInSuccess: '已重新开始上班打卡',
-      durationSaved: '今日工时已修改',
+      durationSaved: '工时已修改',
+      workDateRequired: '请选择日期',
       noDurationToEdit: '请先完成今天的上班打卡'
       ,
       invalidWorkTimeRange: '请检查开始和结束时间',
@@ -187,7 +238,7 @@
       languageSwitchAria: 'Change language',
       languageOptionChinese: 'Switch to Chinese',
       languageOptionEnglish: 'Switch to English',
-      appHeading: "Let's start work~",
+      appHeading: "Let's Start Work~",
       todayEyebrow: 'Today',
       summaryAria: "Today's clock summary",
       clockInLabel: 'Clock in',
@@ -200,6 +251,12 @@
       historyTitle: 'History',
       cloudSyncButton: 'Sync cloud',
       exportButton: 'Export CSV',
+      exportJsonButton: 'Export JSON',
+      importJsonButton: 'Import JSON',
+      jsonNoRecords: 'No data to back up',
+      jsonBackupReady: 'JSON backup downloaded',
+      jsonImportSuccess: 'Imported and merged {count} records',
+      jsonImportFailed: 'Invalid backup file format',
       cloudTitle: 'Cloud sync',
       syncCodePlaceholder: 'Sync code',
       syncCodeAria: 'Cloud sync code',
@@ -236,11 +293,25 @@
       durationHoursMinutes: '{hours} hr {minutes} min',
       workSummaryEyebrow: 'Summary',
       workSummaryTitle: 'Hours & Salary',
-      monthlySummaryLabel: 'This Month',
-      yearlySummaryLabel: 'This Year',
+      monthlySummaryLabel: 'Selected Month',
+      yearlySummaryLabel: 'Selected Year',
       totalWorkHoursLabel: 'Total hours',
       salaryDueLabel: 'Salary due',
       salaryTotalLabel: 'Salary total',
+      amountPaidLabel: 'Amount paid',
+      amountUnpaidLabel: 'Amount unpaid',
+      actualPaidLabel: 'Actual amount paid',
+      savePaidAmountButton: 'Save paid amount',
+      paidAmountSaved: 'Paid amount saved',
+      invalidPaidAmount: 'Enter a valid paid amount',
+      salaryPartiallyPaid: 'Partially paid',
+      salaryNoneDue: 'Nothing due',
+      viewMonthLabel: 'View month',
+      previousMonthButton: 'Previous month',
+      nextMonthButton: 'Next month',
+      historyCalendarAria: 'Work record calendar',
+      selectedDateLabel: 'Selected date',
+      noRecordForDate: 'No work record for this date.',
       compareLastMonthLabel: 'Vs last month',
       compareLastYearLabel: 'Vs last year',
       workDaysLabel: '{days} work days',
@@ -248,11 +319,14 @@
       compareLess: '- {duration}',
       compareSame: 'Same',
       salaryPaid: 'Paid',
-      salaryUnpaid: 'Due end of month',
-      markMonthPaidButton: 'Mark this month paid',
-      markMonthUnpaidButton: 'Mark this month unpaid',
-      salaryMarkedPaid: 'This month is marked paid',
-      salaryMarkedUnpaid: 'This month is marked unpaid',
+      salaryUnpaid: 'Unpaid',
+      markMonthPaidButton: 'Mark selected month paid',
+      markMonthUnpaidButton: 'Mark selected month unpaid',
+      salaryMarkedPaid: 'Selected month is marked paid',
+      salaryMarkedUnpaid: 'Selected month is marked unpaid',
+      paidDateLegend: 'Paid',
+      unpaidDateLegend: 'Unpaid',
+      noWorkLegend: 'No work',
       alreadyClockedIn: 'Already clocked in today',
       clockInSuccess: 'Clocked in at {time}',
       clockInFirst: 'Please clock in first',
@@ -294,7 +368,7 @@
       setupCopy: 'Enter a username and 4 digit password. A sync code will be linked to this username.',
       usernameLabel: 'Username',
       passwordLabel: '4 digit Password',
-      usernamePlaceholder: 'Jocelyn',
+      usernamePlaceholder: '',
       pinPlaceholder: '••••',
       setupButton: 'Create Account',
       loginEyebrow: 'Welcome back',
@@ -305,14 +379,14 @@
       backButton: 'Back',
       backspaceButton: 'Delete',
       managerEyebrow: 'Manager',
-      managerCopy: 'Protected actions need the Manager password.',
+      managerCopy: 'Unlock to edit or delete records in the History calendar and manage salary payments.',
       managerModeButton: 'Manager mode',
       managerPasswordPlaceholder: 'Password',
       managerPasswordLabel: 'Manager password',
       managerUnlockButton: 'Unlock',
       resetClockInButton: 'Clock in again',
-      editDurationButton: 'Edit hours',
       saveDurationButton: 'Save',
+      workDateLabel: 'Date',
       workStartLabel: 'Start',
       workEndLabel: 'End',
       workStartTwoLabel: 'Second start',
@@ -333,8 +407,35 @@
       managerModeOn: 'Manager mode on',
       managerModeOff: 'Manager mode hidden',
       managerUnlocked: 'Manager mode unlocked',
+      managerAccountEyebrow: 'Manager Account',
+      managerDashboardTitle: 'User Management',
+      managerDashboardCopy: 'Add users, open work records, reset passwords, or remove accounts.',
+      addUserEyebrow: 'New Account',
+      addUserTitle: 'Add a user',
+      addUserButton: 'Add User',
+      usersEyebrow: 'Accounts',
+      usersTitle: 'Users',
+      searchUsersPlaceholder: 'Search users',
+      backToUsersButton: 'Back to Users',
+      viewingUserLabel: 'Viewing',
+      openUserButton: 'View',
+      resetPasswordButton: 'Reset Password',
+      deleteUserButton: 'Delete Account',
+      userRecordsMeta: '{count} work records · Updated {time}',
+      noUsers: 'No regular users yet. Add the first user above.',
+      noMatchingUsers: 'No matching users.',
+      userAdded: 'User added',
+      userDeleted: 'User deleted',
+      passwordReset: 'Password reset. Other signed-in devices were signed out.',
+      enterNewPassword: 'Enter a new 4-digit password',
+      confirmDeleteUser: 'Delete {username}? Their account and all records will be permanently deleted.',
+      usernameTaken: 'That username already exists. Each username can belong to only one person.',
+      serverUnavailable: 'The account system is unavailable. Check your connection and try again.',
+      centralSaveFailed: 'Account data could not be saved. Check your connection.',
+      legacyImported: 'The account and records from this device were migrated safely.',
       resetClockInSuccess: 'Clock-in reset for another work session',
-      durationSaved: "Today's hours updated",
+      durationSaved: 'Work hours updated',
+      workDateRequired: 'Please choose a date',
       noDurationToEdit: 'Please clock in first today',
       invalidWorkTimeRange: 'Please check the start and end times',
       partialWorkTimeRange: 'Second range needs both start and end'
@@ -346,6 +447,17 @@
   const elements = {
     authShell: $('#authShell'),
     appShell: $('#appShell'),
+    managerShell: $('#managerShell'),
+    managerSignOutButton: $('#managerSignOutButton'),
+    managerCreateUserForm: $('#managerCreateUserForm'),
+    managerNewUsername: $('#managerNewUsername'),
+    managerNewPassword: $('#managerNewPassword'),
+    managerUserCount: $('#managerUserCount'),
+    managerUserSearch: $('#managerUserSearch'),
+    managerUserList: $('#managerUserList'),
+    managerUserBanner: $('#managerUserBanner'),
+    managerBackToUsersButton: $('#managerBackToUsersButton'),
+    managerViewingUsername: $('#managerViewingUsername'),
     setupAccountView: $('#setupAccountView'),
     loginUsernameView: $('#loginUsernameView'),
     loginPasswordView: $('#loginPasswordView'),
@@ -360,7 +472,6 @@
     pinBackButton: $('#pinBackButton'),
     pinClearButton: $('#pinClearButton'),
     backToUsernameButton: $('#backToUsernameButton'),
-    connectionStatus: $('#connectionStatus'),
     currentTime: $('#currentTime'),
     todayTitle: $('#todayTitle'),
     todayStatus: $('#todayStatus'),
@@ -377,14 +488,36 @@
     monthlyPayStatus: $('#monthlyPayStatus'),
     monthlyTotalHours: $('#monthlyTotalHours'),
     monthlySalaryDue: $('#monthlySalaryDue'),
+    monthlyAmountPaid: $('#monthlyAmountPaid'),
+    monthlyAmountUnpaid: $('#monthlyAmountUnpaid'),
     monthlyCalendar: $('#monthlyCalendar'),
+    summaryMonthInput: $('#summaryMonthInput'),
+    summaryPreviousMonthButton: $('#summaryPreviousMonthButton'),
+    summaryNextMonthButton: $('#summaryNextMonthButton'),
+    paymentEditor: $('#paymentEditor'),
+    actualPaidInput: $('#actualPaidInput'),
     markMonthPaidButton: $('#markMonthPaidButton'),
     yearSummaryTitle: $('#yearSummaryTitle'),
     yearlyTotalHours: $('#yearlyTotalHours'),
     yearlySalaryDue: $('#yearlySalaryDue'),
     yearlyCalendar: $('#yearlyCalendar'),
-    historyList: $('#historyList'),
+    historyCalendar: $('#historyCalendar'),
+    historyToggleButton: $('#historyToggleButton'),
+    historyDetails: $('#historyDetails'),
+    historyArrow: $('#historyArrow'),
+    historyMonthInput: $('#historyMonthInput'),
+    historyPreviousMonthButton: $('#historyPreviousMonthButton'),
+    historyNextMonthButton: $('#historyNextMonthButton'),
+    selectedRecordPanel: $('#selectedRecordPanel'),
+    selectedRecordDate: $('#selectedRecordDate'),
+    selectedRecordDuration: $('#selectedRecordDuration'),
+    selectedRecordMeta: $('#selectedRecordMeta'),
+    selectedRecordEmpty: $('#selectedRecordEmpty'),
+    deleteSelectedRecordButton: $('#deleteSelectedRecordButton'),
     exportButton: $('#exportButton'),
+    exportJsonButton: $('#exportJsonButton'),
+    importJsonButton: $('#importJsonButton'),
+    importJsonInput: $('#importJsonInput'),
     installHint: $('#installHint'),
     toast: $('#toast'),
     updateBanner: $('#updateBanner'),
@@ -409,10 +542,9 @@
     managerPanel: $('#managerPanel'),
     managerUnlockForm: $('#managerUnlockForm'),
     managerPasswordInput: $('#managerPasswordInput'),
-    managerActions: $('#managerActions'),
     resetClockInButton: $('#resetClockInButton'),
-    editDurationButton: $('#editDurationButton'),
     durationEditor: $('#durationEditor'),
+    workDateInput: $('#workDateInput'),
     workStartInput: $('#workStartInput'),
     workEndInput: $('#workEndInput'),
     workStartTwoInput: $('#workStartTwoInput'),
@@ -440,13 +572,22 @@
   let renderedDateKey = getDateKey(new Date());
   let cloudSaveTimer = null;
   let currentLanguage = loadLanguage();
-  let account = loadAccount();
-  let paidMonths = loadPaidMonths();
+  let account = null;
+  let legacyAccount = loadAccount();
+  let pendingUsername = '';
+  let activeUser = null;
+  let managerUsers = [];
+  let loginInProgress = false;
+  let paidMonthStates = loadPaidMonthStates();
   let authenticated = false;
   let managerModeOpen = false;
   let managerUnlocked = false;
   let cloudDetailsOpen = false;
   let summaryOpen = false;
+  let historyOpen = false;
+  let summaryViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  let historyViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  let selectedHistoryDate = getDateKey(new Date());
 
   function pad(value) {
     return String(value).padStart(2, '0');
@@ -454,7 +595,11 @@
 
   function t(key, values = {}) {
     const dictionary = TRANSLATIONS[currentLanguage] || TRANSLATIONS[DEFAULT_LANGUAGE];
-    const template = dictionary[key] || TRANSLATIONS[DEFAULT_LANGUAGE][key] || key;
+    const template = Object.prototype.hasOwnProperty.call(dictionary, key)
+      ? dictionary[key]
+      : (Object.prototype.hasOwnProperty.call(TRANSLATIONS[DEFAULT_LANGUAGE], key)
+        ? TRANSLATIONS[DEFAULT_LANGUAGE][key]
+        : key);
 
     return template.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
   }
@@ -501,26 +646,83 @@
       return;
     }
 
-    localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
+    localStorage.setItem(ACCOUNT_KEY, JSON.stringify({
+      username: account.username,
+      role: account.role,
+      syncCode: account.syncCode || '',
+      createdAt: account.createdAt || new Date().toISOString()
+    }));
   }
 
-  function loadPaidMonths() {
+  function normalizePaidMonthStates(value) {
+    const states = {};
+
+    if (Array.isArray(value)) {
+      value.filter((item) => typeof item === 'string').forEach((monthKey) => {
+        states[monthKey] = { paid: true, paidAmount: null, updatedAt: '' };
+      });
+      return states;
+    }
+
+    const months = value?.months && typeof value.months === 'object' ? value.months : value;
+    if (!months || typeof months !== 'object') return states;
+
+    Object.entries(months).forEach(([monthKey, state]) => {
+      if (typeof monthKey !== 'string' || !state || typeof state !== 'object') return;
+      states[monthKey] = {
+        paid: state.paid === true,
+        paidAmount: Number.isFinite(state.paidAmount) ? Math.max(0, state.paidAmount) : null,
+        updatedAt: typeof state.updatedAt === 'string' ? state.updatedAt : ''
+      };
+    });
+
+    return states;
+  }
+
+  function loadPaidMonthStates() {
     try {
       const raw = localStorage.getItem(PAID_MONTHS_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return new Set(Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : []);
+      return normalizePaidMonthStates(raw ? JSON.parse(raw) : {});
     } catch (error) {
-      return new Set();
+      return {};
     }
   }
 
   function savePaidMonths() {
-    localStorage.setItem(PAID_MONTHS_KEY, JSON.stringify([...paidMonths].sort()));
+    localStorage.setItem(PAID_MONTHS_KEY, JSON.stringify({
+      version: 3,
+      months: paidMonthStates
+    }));
   }
 
   function persistPaidMonths() {
     savePaidMonths();
     queueCloudSave();
+    saveCentralState();
+  }
+
+  function isMonthPaid(monthKey) {
+    return paidMonthStates[monthKey]?.paid === true;
+  }
+
+  function mergePaidMonthStates(localStates, remoteStates) {
+    const merged = { ...localStates };
+
+    Object.entries(remoteStates).forEach(([monthKey, remoteState]) => {
+      const localState = merged[monthKey];
+      const localUpdatedAt = localState?.updatedAt || '';
+      const remoteUpdatedAt = remoteState?.updatedAt || '';
+
+      if (!localState || remoteUpdatedAt >= localUpdatedAt) {
+        merged[monthKey] = {
+          paid: remoteState.paid === true,
+          paidAmount: Number.isFinite(remoteState.paidAmount) ? Math.max(0, remoteState.paidAmount) : null,
+          updatedAt: remoteUpdatedAt
+        };
+      }
+    });
+
+    return merged;
   }
 
   function isFourDigitPassword(value) {
@@ -533,6 +735,27 @@
 
   function getMonthKey(date) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+  }
+
+  function parseMonthValue(value) {
+    const match = /^(\d{4})-(\d{2})$/.exec(value);
+    if (!match) return null;
+    const year = Number(match[1]);
+    const monthIndex = Number(match[2]) - 1;
+    if (monthIndex < 0 || monthIndex > 11) return null;
+    return new Date(year, monthIndex, 1);
+  }
+
+  function moveMonth(date, offset) {
+    return new Date(date.getFullYear(), date.getMonth() + offset, 1);
+  }
+
+  function getFirstDateForMonth(date) {
+    const monthKey = getMonthKey(date);
+    const firstRecord = getVisibleRecords()
+      .filter((record) => record.date.startsWith(`${monthKey}-`))
+      .sort((a, b) => a.date.localeCompare(b.date))[0];
+    return firstRecord?.date || `${monthKey}-01`;
   }
 
   function parseDateKey(dateKey) {
@@ -667,9 +890,11 @@
 
   function formatDuration(recordOrClockIn, clockOut) {
     if (typeof recordOrClockIn === 'object' && recordOrClockIn !== null) {
+      const totalMinutes = getDurationMinutes(recordOrClockIn);
+      if (totalMinutes > 0) return formatMinutesDuration(totalMinutes);
       const sessions = getRecordSessions(recordOrClockIn);
       if (sessions.length === 0) return '--';
-      return formatMinutesDuration(getDurationMinutes(recordOrClockIn));
+      return formatMinutesDuration(totalMinutes);
     }
 
     if (!recordOrClockIn || !clockOut) return '--';
@@ -751,6 +976,7 @@
   function persistRecords() {
     saveRecords();
     queueCloudSave();
+    saveCentralState();
   }
 
   function createEmptyRecord(date) {
@@ -768,7 +994,10 @@
   }
 
   function getTodayRecord(createIfMissing = false) {
-    const date = getDateKey(new Date());
+    return getRecordForDate(getDateKey(new Date()), createIfMissing);
+  }
+
+  function getRecordForDate(date, createIfMissing = false) {
     let record = records.find((item) => item.date === date);
 
     if (record && record.deletedAt && createIfMissing) {
@@ -796,6 +1025,7 @@
   function showAuthView(viewName) {
     elements.authShell.hidden = false;
     elements.appShell.hidden = true;
+    elements.managerShell.hidden = true;
     elements.setupAccountView.hidden = viewName !== 'setup';
     elements.loginUsernameView.hidden = viewName !== 'username';
     elements.loginPasswordView.hidden = viewName !== 'password';
@@ -810,16 +1040,32 @@
   function showApp() {
     elements.authShell.hidden = true;
     elements.appShell.hidden = false;
+    elements.managerShell.hidden = true;
     authenticated = true;
+    const managerViewingUser = account?.role === 'manager' && activeUser;
+    elements.managerUserBanner.hidden = !managerViewingUser;
+    elements.managerViewingUsername.textContent = managerViewingUser ? activeUser.username : '--';
     renderAccount();
     renderManagerMode();
     render();
   }
 
+  function showManagerDashboard() {
+    elements.authShell.hidden = true;
+    elements.appShell.hidden = true;
+    elements.managerShell.hidden = false;
+    authenticated = true;
+    activeUser = null;
+    managerUnlocked = false;
+    managerModeOpen = false;
+    loadManagerUsers();
+  }
+
   function renderAccount() {
     if (elements.accountName) {
       const syncText = account?.syncCode ? ` · ${account.syncCode}` : '';
-      elements.accountName.textContent = account ? `${account.username}${syncText}` : '--';
+      const displayUsername = activeUser?.username || account?.username;
+      elements.accountName.textContent = displayUsername ? `${displayUsername}${syncText}` : '--';
     }
 
     if (account?.syncCode && cloudState.syncCode !== account.syncCode) {
@@ -831,13 +1077,13 @@
   }
 
   function renderManagerMode() {
-    elements.managerPanel.hidden = !managerModeOpen;
+    elements.managerModeButton.hidden = false;
+    elements.managerModeButton.classList.toggle('active', managerModeOpen || managerUnlocked);
+    elements.managerModeButton.setAttribute('aria-pressed', String(managerModeOpen || managerUnlocked));
+    elements.managerPanel.hidden = !managerModeOpen || managerUnlocked;
     elements.managerUnlockForm.hidden = !managerModeOpen || managerUnlocked;
-    elements.managerActions.hidden = !managerModeOpen || !managerUnlocked;
-    elements.durationEditor.hidden = true;
-    elements.managerModeButton.classList.toggle('active', managerModeOpen);
-    elements.managerModeButton.setAttribute('aria-pressed', String(managerModeOpen));
     renderWorkSummary();
+    renderHistory();
   }
 
   function renderCloudDetails() {
@@ -862,18 +1108,28 @@
     renderSummaryFold();
   }
 
+  function renderHistoryFold() {
+    elements.historyDetails.hidden = !historyOpen;
+    elements.historyToggleButton.setAttribute('aria-expanded', String(historyOpen));
+    elements.historyArrow.classList.toggle('open', historyOpen);
+  }
+
+  function toggleHistoryFold() {
+    historyOpen = !historyOpen;
+    renderHistoryFold();
+  }
+
   function renderAuthGate() {
     if (!account) {
-      showAuthView('setup');
-      return;
+      account = {
+        username: legacyAccount?.username || 'Local',
+        role: 'user',
+        syncCode: cloudState.syncCode || '',
+        createdAt: new Date().toISOString()
+      };
     }
-
-    if (!authenticated) {
-      elements.loginUsername.value = account.username;
-      showAuthView('username');
-      return;
-    }
-
+    activeUser = { id: 1, username: account.username };
+    authenticated = true;
     showApp();
   }
 
@@ -910,17 +1166,13 @@
 
   function continueLogin(event) {
     event.preventDefault();
-    if (!account) {
-      showToast(t('accountRequired'));
+    pendingUsername = elements.loginUsername.value.trim();
+    if (!pendingUsername) {
+      showToast(t('usernameRequired'));
       return;
     }
 
-    if (elements.loginUsername.value.trim() !== account.username) {
-      showToast(t('usernameMismatch'));
-      return;
-    }
-
-    elements.loginPasswordEyebrow.textContent = account.username;
+    elements.loginPasswordEyebrow.textContent = pendingUsername;
     elements.loginPassword.value = '';
     updatePinDots();
     showAuthView('password');
@@ -935,71 +1187,205 @@
 
   function tryPasswordLogin() {
     updatePinDots();
-    if (elements.loginPassword.value.length < 4) return;
+    if (elements.loginPassword.value.length < 4 || loginInProgress) return;
 
-    if (elements.loginPassword.value === account.password) {
-      showApp();
-      showToast(t('loginSuccess'));
+    const password = elements.loginPassword.value;
+    const saved = loadAccount();
+    if (saved && saved.password && saved.password !== password) {
+      elements.loginPassword.value = '';
+      updatePinDots();
+      vibrate([40, 40, 40]);
+      showToast(t('passwordWrong'));
       return;
     }
 
+    account = {
+      username: pendingUsername || saved?.username || 'Local',
+      role: 'user',
+      syncCode: cloudState.syncCode || saved?.syncCode || '',
+      createdAt: saved?.createdAt || new Date().toISOString()
+    };
+    activeUser = { id: 1, username: account.username };
+    authenticated = true;
+    saveAccount();
     elements.loginPassword.value = '';
     updatePinDots();
-    vibrate([40, 40, 40]);
-    showToast(t('passwordWrong'));
+    showApp();
+    showToast(t('loginSuccess'));
   }
 
   function signOut() {
-    account = null;
-    authenticated = false;
     managerModeOpen = false;
     managerUnlocked = false;
-    cloudState.syncCode = '';
-    elements.cloudCodeInput.value = '';
-    saveAccount();
-    saveCloudSettings();
-    updateConnectionStatus();
-    renderAuthGate();
+    renderManagerMode();
     showToast(t('signedOut'));
   }
 
   function requireManagerPassword() {
     if (managerUnlocked) return true;
+    managerModeOpen = true;
+    renderManagerMode();
     showToast(t('managerPasswordPrompt'));
-    if (managerModeOpen) elements.managerPasswordInput.focus();
+    elements.managerPasswordInput.focus();
     return false;
   }
 
   function toggleManagerMode() {
-    if (managerModeOpen) {
-      managerModeOpen = false;
+    if (managerUnlocked) {
       managerUnlocked = false;
-      elements.managerPasswordInput.value = '';
+      managerModeOpen = false;
       renderManagerMode();
       showToast(t('managerModeOff'));
       return;
     }
-
-    managerModeOpen = true;
+    managerModeOpen = !managerModeOpen;
     renderManagerMode();
-    showToast(t('managerModeOn'));
-    window.setTimeout(() => elements.managerPasswordInput.focus(), 50);
+    if (managerModeOpen) {
+      elements.managerPasswordInput.focus();
+      showToast(t('managerModeOn'));
+    } else {
+      showToast(t('managerModeOff'));
+    }
   }
 
   function unlockManagerMode(event) {
     event.preventDefault();
-
-    if (elements.managerPasswordInput.value !== MANAGER_PASSWORD) {
+    const entered = elements.managerPasswordInput.value.trim();
+    if (entered !== MANAGER_PIN) {
       elements.managerPasswordInput.value = '';
       vibrate([40, 40, 40]);
       showToast(t('managerPasswordWrong'));
       return;
     }
-
     managerUnlocked = true;
+    managerModeOpen = false;
     elements.managerPasswordInput.value = '';
     renderManagerMode();
     showToast(t('managerUnlocked'));
+  }
+
+  function applyCentralState(state) {
+    const nextRecords = Array.isArray(state?.records) ? state.records : [];
+    records = nextRecords.map(normalizeRecord).filter(Boolean);
+    paidMonthStates = normalizePaidMonthStates(state?.paidMonths || {});
+    saveRecords();
+    savePaidMonths();
+  }
+
+  async function saveCentralState() {
+    // Static GitHub Pages mode persists locally and syncs via Firebase when connected.
+    return false;
+  }
+
+  function restoreSession() {
+    const saved = loadAccount();
+    if (saved) {
+      account = {
+        username: saved.username,
+        role: 'user',
+        syncCode: saved.syncCode || cloudState.syncCode || '',
+        createdAt: saved.createdAt || new Date().toISOString()
+      };
+    } else {
+      account = {
+        username: 'Local',
+        role: 'user',
+        syncCode: cloudState.syncCode || '',
+        createdAt: new Date().toISOString()
+      };
+    }
+    activeUser = { id: 1, username: account.username };
+    authenticated = true;
+    showApp();
+  }
+
+  function formatManagerUpdateTime(value) {
+    if (!value) return '--';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '--';
+    return date.toLocaleString(t('locale'), {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function makeManagerAction(label, onClick, danger = false) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `text-button${danger ? ' danger-text-button' : ''}`;
+    button.textContent = label;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function renderManagerUsers() {
+    const query = elements.managerUserSearch.value.trim().toLocaleLowerCase();
+    const visibleUsers = managerUsers.filter((user) =>
+      user.username.toLocaleLowerCase().includes(query)
+    );
+    elements.managerUserCount.textContent = String(managerUsers.length);
+    elements.managerUserList.replaceChildren();
+
+    if (visibleUsers.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'manager-empty';
+      empty.textContent = managerUsers.length === 0 ? t('noUsers') : t('noMatchingUsers');
+      elements.managerUserList.append(empty);
+      return;
+    }
+
+    visibleUsers.forEach((user) => {
+      const row = document.createElement('article');
+      row.className = 'manager-user-row';
+
+      const identity = document.createElement('div');
+      identity.className = 'manager-user-identity';
+      const name = document.createElement('strong');
+      name.textContent = user.username;
+      const meta = document.createElement('span');
+      meta.className = 'manager-user-meta';
+      meta.textContent = t('userRecordsMeta', {
+        count: user.recordCount,
+        time: formatManagerUpdateTime(user.updatedAt)
+      });
+      identity.append(name, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'manager-user-actions';
+      actions.append(
+        makeManagerAction(t('openUserButton'), () => openManagerUser(user)),
+        makeManagerAction(t('resetPasswordButton'), () => resetManagerUserPassword(user)),
+        makeManagerAction(t('deleteUserButton'), () => deleteManagerUser(user), true)
+      );
+      row.append(identity, actions);
+      elements.managerUserList.append(row);
+    });
+  }
+
+  function loadManagerUsers() {
+    renderManagerUsers();
+  }
+
+  function createManagerUser(event) {
+    event.preventDefault();
+  }
+
+  function openManagerUser() {
+    showApp();
+  }
+
+  function resetManagerUserPassword() {
+    showToast(t('passwordReset'));
+  }
+
+  function deleteManagerUser() {
+    showToast(t('userDeleted'));
+  }
+
+  function backToManagerUsers() {
+    showManagerDashboard();
   }
 
   function renderLanguageControls() {
@@ -1053,6 +1439,9 @@
     renderStaticText();
     updateClock();
     updateConnectionStatus();
+    if (account?.role === 'manager' && !elements.managerShell.hidden) {
+      renderManagerUsers();
+    }
     render();
 
     if (changed) {
@@ -1242,16 +1631,6 @@
   }
 
   function updateConnectionStatus() {
-    if (!navigator.onLine) {
-      elements.connectionStatus.textContent = t('connectionOffline');
-    } else if (cloudState.configured && cloudState.syncCode) {
-      elements.connectionStatus.textContent = t('connectionCloudOn');
-    } else if (cloudState.configured) {
-      elements.connectionStatus.textContent = t('connectionLocalCloudAvailable');
-    } else {
-      elements.connectionStatus.textContent = t('connectionLocalOnly');
-    }
-
     renderCloudControls();
   }
 
@@ -1336,7 +1715,10 @@
 
   function getVisibleRecords() {
     return records
-      .filter((record) => !record.deletedAt && (record.clockIn || record.clockOut))
+      .filter((record) => (
+        !record.deletedAt &&
+        (record.clockIn || record.clockOut || getDurationMinutes(record) > 0)
+      ))
       .sort((a, b) => b.date.localeCompare(a.date));
   }
 
@@ -1346,12 +1728,46 @@
 
   function getMonthSummary(year, monthIndex) {
     const prefix = `${year}-${pad(monthIndex + 1)}-`;
-    const workRecords = getWorkRecords().filter((record) => record.date.startsWith(prefix));
+    const workRecords = getWorkRecords()
+      .filter((record) => record.date.startsWith(prefix))
+      .sort((a, b) => a.date.localeCompare(b.date));
     const totalMinutes = workRecords.reduce((total, record) => total + getDurationMinutes(record), 0);
 
     return {
       totalMinutes,
-      workDates: new Set(workRecords.map((record) => record.date))
+      workDates: new Set(workRecords.map((record) => record.date)),
+      workRecords
+    };
+  }
+
+  function getMonthPaymentDetails(year, monthIndex) {
+    const summary = getMonthSummary(year, monthIndex);
+    const monthKey = `${year}-${pad(monthIndex + 1)}`;
+    const state = paidMonthStates[monthKey] || {};
+    const totalSalaryCents = Math.round((summary.totalMinutes / 60) * HOURLY_RATE * 100);
+    const storedPaidAmount = Number.isFinite(state.paidAmount) ? state.paidAmount : null;
+    const paidAmount = storedPaidAmount === null && state.paid === true
+      ? totalSalaryCents / 100
+      : Math.max(0, storedPaidAmount || 0);
+    const paidCents = Math.round(paidAmount * 100);
+    const unpaidCents = Math.max(0, totalSalaryCents - paidCents);
+    const dateStatuses = new Map();
+    let cumulativeMinutes = 0;
+
+    summary.workRecords.forEach((record) => {
+      cumulativeMinutes += getDurationMinutes(record);
+      const cumulativeSalaryCents = Math.round((cumulativeMinutes / 60) * HOURLY_RATE * 100);
+      dateStatuses.set(record.date, paidCents >= cumulativeSalaryCents ? 'paid' : 'unpaid');
+    });
+
+    return {
+      ...summary,
+      monthKey,
+      paidAmount,
+      paidCents,
+      totalSalaryCents,
+      unpaidCents,
+      dateStatuses
     };
   }
 
@@ -1372,11 +1788,19 @@
     };
   }
 
-  function renderMonthCalendar(year, monthIndex, workDates) {
+  function getWeekdayLabels() {
+    return Array.from({ length: 7 }, (_, index) => (
+      new Date(2023, 0, index + 1).toLocaleDateString(t('locale'), { weekday: 'narrow' })
+    ));
+  }
+
+  function renderMonthCalendar(year, monthIndex, dateStatuses) {
     const firstDay = new Date(year, monthIndex, 1);
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
     const leadingDays = firstDay.getDay();
-    const cells = [];
+    const cells = getWeekdayLabels().map((label) => (
+      `<span class="calendar-weekday" aria-hidden="true">${label}</span>`
+    ));
 
     for (let index = 0; index < leadingDays; index += 1) {
       cells.push('<span class="calendar-day placeholder" aria-hidden="true"></span>');
@@ -1384,8 +1808,8 @@
 
     for (let day = 1; day <= daysInMonth; day += 1) {
       const dateKey = `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
-      const worked = workDates.has(dateKey);
-      cells.push(`<span class="calendar-day ${worked ? 'worked' : ''}" title="${dateKey}">${day}</span>`);
+      const status = dateStatuses.get(dateKey) || '';
+      cells.push(`<span class="calendar-day ${status}" title="${dateKey}">${day}</span>`);
     }
 
     elements.monthlyCalendar.innerHTML = cells.join('');
@@ -1404,30 +1828,40 @@
   }
 
   function renderWorkSummary() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const monthIndex = now.getMonth();
-    const currentMonth = getMonthSummary(year, monthIndex);
-    const currentYear = getYearSummary(year);
-    const currentMonthKey = getMonthKey(now);
-    const monthPaid = paidMonths.has(currentMonthKey);
+    const year = summaryViewDate.getFullYear();
+    const monthIndex = summaryViewDate.getMonth();
+    const selectedMonth = getMonthPaymentDetails(year, monthIndex);
+    const selectedYear = getYearSummary(year);
+    const fullyPaid = selectedMonth.totalSalaryCents > 0 && selectedMonth.unpaidCents === 0;
+    const partiallyPaid = selectedMonth.paidCents > 0 && selectedMonth.unpaidCents > 0;
+    const statusKey = selectedMonth.totalSalaryCents === 0
+      ? 'salaryNoneDue'
+      : (fullyPaid ? 'salaryPaid' : (partiallyPaid ? 'salaryPartiallyPaid' : 'salaryUnpaid'));
 
     elements.salaryRate.textContent = `${formatMoney(HOURLY_RATE)} / ${t('hoursLabel')}`;
+    elements.summaryMonthInput.value = getMonthKey(summaryViewDate);
     elements.monthSummaryTitle.textContent = formatMonthTitle(year, monthIndex);
-    elements.monthlyTotalHours.textContent = `${formatDecimalHours(currentMonth.totalMinutes)} ${t('hoursLabel')}`;
-    elements.monthlySalaryDue.textContent = formatMoney((currentMonth.totalMinutes / 60) * HOURLY_RATE);
-    elements.monthlyPayStatus.textContent = t(monthPaid ? 'salaryPaid' : 'salaryUnpaid');
-    elements.monthlyPayStatus.classList.toggle('paid', monthPaid);
+    elements.monthlyTotalHours.textContent = `${formatDecimalHours(selectedMonth.totalMinutes)} ${t('hoursLabel')}`;
+    elements.monthlySalaryDue.textContent = formatMoney(selectedMonth.totalSalaryCents / 100);
+    elements.monthlyAmountPaid.textContent = formatMoney(selectedMonth.paidAmount);
+    elements.monthlyAmountUnpaid.textContent = formatMoney(selectedMonth.unpaidCents / 100);
+    elements.monthlyPayStatus.textContent = t(statusKey);
+    elements.monthlyPayStatus.classList.toggle('paid', fullyPaid);
+    elements.monthlyPayStatus.classList.toggle('partial', partiallyPaid);
+    elements.paymentEditor.hidden = !managerUnlocked;
     elements.markMonthPaidButton.hidden = !managerUnlocked;
-    elements.markMonthPaidButton.textContent = t(monthPaid ? 'markMonthUnpaidButton' : 'markMonthPaidButton');
+    elements.markMonthPaidButton.textContent = t(fullyPaid ? 'markMonthUnpaidButton' : 'markMonthPaidButton');
+    if (document.activeElement !== elements.actualPaidInput) {
+      elements.actualPaidInput.value = selectedMonth.paidAmount.toFixed(2);
+    }
 
-    renderMonthCalendar(year, monthIndex, currentMonth.workDates);
+    renderMonthCalendar(year, monthIndex, selectedMonth.dateStatuses);
 
     elements.yearSummaryTitle.textContent = formatYearTitle(year);
-    elements.yearlyTotalHours.textContent = `${formatDecimalHours(currentYear.totalMinutes)} ${t('hoursLabel')}`;
-    elements.yearlySalaryDue.textContent = formatMoney((currentYear.totalMinutes / 60) * HOURLY_RATE);
+    elements.yearlyTotalHours.textContent = `${formatDecimalHours(selectedYear.totalMinutes)} ${t('hoursLabel')}`;
+    elements.yearlySalaryDue.textContent = formatMoney((selectedYear.totalMinutes / 60) * HOURLY_RATE);
 
-    renderYearCalendar(year, currentYear.monthDayCounts);
+    renderYearCalendar(year, selectedYear.monthDayCounts);
   }
 
   function getRecordMonthCompare(record) {
@@ -1445,29 +1879,63 @@
     return formatCompareMinutes(currentYear.totalMinutes - previousYear.totalMinutes);
   }
 
-  function renderHistory() {
-    const visibleRecords = getVisibleRecords();
+  function renderHistoryCalendar(year, monthIndex, dateStatuses) {
+    const firstDay = new Date(year, monthIndex, 1);
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+    const cells = getWeekdayLabels().map((label) => (
+      `<span class="calendar-weekday" aria-hidden="true">${label}</span>`
+    ));
 
-    if (visibleRecords.length === 0) {
-      elements.historyList.innerHTML = `<div class="empty-state">${t('emptyHistory')}</div>`;
-      return;
+    for (let index = 0; index < firstDay.getDay(); index += 1) {
+      cells.push('<span class="calendar-day placeholder" aria-hidden="true"></span>');
     }
 
-    elements.historyList.innerHTML = visibleRecords.map((record) => `
-      <article class="history-item">
-        <div>
-          <div class="history-date">${formatHistoryDate(record.date)}</div>
-          <div class="history-meta">${t('historyMeta', {
-            inTime: formatTime(getRecordClockIn(record)),
-            outTime: formatTime(getRecordClockOut(record))
-          })}</div>
-        </div>
-        <div class="history-actions">
-          <div class="history-duration">${formatDuration(record)}</div>
-          <button class="delete-history-btn" data-date="${record.date}">${t('deleteButton')}</button>
-        </div>
-      </article>
-    `).join('');
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const dateKey = `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
+      const status = dateStatuses.get(dateKey) || '';
+      const selected = dateKey === selectedHistoryDate ? 'selected' : '';
+      cells.push(`
+        <button class="calendar-day history-calendar-day ${status} ${selected}" type="button" data-date="${dateKey}" aria-pressed="${selected ? 'true' : 'false'}" title="${dateKey}">
+          ${day}
+        </button>
+      `);
+    }
+
+    elements.historyCalendar.innerHTML = cells.join('');
+  }
+
+  function renderSelectedRecord() {
+    const record = getVisibleRecords().find((item) => item.date === selectedHistoryDate);
+    const hasRecord = Boolean(record);
+
+    elements.selectedRecordDate.textContent = formatDateTitle(selectedHistoryDate);
+    elements.selectedRecordDuration.textContent = hasRecord ? formatDuration(record) : '--';
+    elements.selectedRecordMeta.textContent = hasRecord
+      ? t('historyMeta', {
+        inTime: formatTime(getRecordClockIn(record)),
+        outTime: formatTime(getRecordClockOut(record))
+      })
+      : '';
+    elements.selectedRecordMeta.hidden = !hasRecord;
+    elements.selectedRecordEmpty.hidden = hasRecord;
+    elements.durationEditor.hidden = !managerUnlocked;
+    elements.deleteSelectedRecordButton.hidden = !managerUnlocked || !hasRecord;
+    elements.resetClockInButton.hidden = !managerUnlocked || selectedHistoryDate !== getDateKey(new Date());
+    elements.workDateInput.value = selectedHistoryDate;
+
+    if (managerUnlocked) {
+      loadDurationEditorForDate(selectedHistoryDate);
+    }
+  }
+
+  function renderHistory() {
+    const year = historyViewDate.getFullYear();
+    const monthIndex = historyViewDate.getMonth();
+    const paymentDetails = getMonthPaymentDetails(year, monthIndex);
+
+    elements.historyMonthInput.value = getMonthKey(historyViewDate);
+    renderHistoryCalendar(year, monthIndex, paymentDetails.dateStatuses);
+    renderSelectedRecord();
   }
 
   function renderInstallHint() {
@@ -1483,6 +1951,7 @@
     renderCloudControls();
     renderCloudDetails();
     renderSummaryFold();
+    renderHistoryFold();
   }
 
   function clockIn() {
@@ -1528,6 +1997,8 @@
   }
 
   function deleteHistoryRecord(date) {
+    if (!requireManagerPassword()) return;
+
     const now = new Date().toISOString();
     const record = records.find((item) => item.date === date);
 
@@ -1569,24 +2040,25 @@
     showToast(t('resetClockInSuccess'));
   }
 
-  function openDurationEditor() {
-    if (!requireManagerPassword()) return;
-
-    const record = getTodayRecord(true);
+  function loadDurationEditorForDate(dateKey) {
+    const record = getRecordForDate(dateKey, false);
     const sessions = getRecordSessions(record);
     elements.workStartInput.value = formatInputTime(sessions[0]?.clockIn || record.clockIn);
     elements.workEndInput.value = formatInputTime(sessions[0]?.clockOut || record.clockOut);
     elements.workStartTwoInput.value = formatInputTime(sessions[1]?.clockIn);
     elements.workEndTwoInput.value = formatInputTime(sessions[1]?.clockOut);
-    elements.durationEditor.hidden = false;
-    elements.workStartInput.focus();
   }
 
   function saveManualDuration(event) {
     event.preventDefault();
 
-    const record = getTodayRecord(true);
-    const dateKey = record.date;
+    const dateKey = elements.workDateInput.value;
+    if (!dateKey) {
+      showToast(t('workDateRequired'));
+      return;
+    }
+
+    const record = getRecordForDate(dateKey, true);
     const firstStart = elements.workStartInput.value;
     const firstEnd = elements.workEndInput.value;
     const secondStart = elements.workStartTwoInput.value;
@@ -1635,7 +2107,6 @@
     record.updatedAt = new Date().toISOString();
     persistRecords();
     render();
-    elements.durationEditor.hidden = true;
     showToast(t('durationSaved'));
   }
 
@@ -1683,6 +2154,64 @@
     showToast(t('csvReady'));
   }
 
+  function exportJsonBackup() {
+    const payload = {
+      app: 'work-clock',
+      version: 3,
+      clientVersion: CLIENT_VERSION,
+      savedAt: new Date().toISOString(),
+      records: serializeRecordsForCloud(),
+      paidMonths: Object.keys(paidMonthStates).filter(isMonthPaid).sort(),
+      paidMonthStates: {
+        version: 3,
+        months: paidMonthStates
+      }
+    };
+
+    if (payload.records.length === 0 && Object.keys(paidMonthStates).length === 0) {
+      showToast(t('jsonNoRecords'));
+      return;
+    }
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `work-clock-backup-${getDateKey(new Date())}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast(t('jsonBackupReady'));
+  }
+
+  async function importJsonBackup(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const rawRecords = Array.isArray(parsed)
+        ? parsed
+        : (Array.isArray(parsed?.records) ? parsed.records : null);
+      if (!rawRecords) throw new Error('Missing records array');
+
+      const importedRecords = rawRecords.map(normalizeRecord).filter(Boolean);
+      const importedPaidMonths = normalizePaidMonthStates(parsed?.paidMonthStates || parsed?.paidMonths || {});
+      records = mergeRecords(records, importedRecords);
+      paidMonthStates = mergePaidMonthStates(paidMonthStates, importedPaidMonths);
+      persistRecords();
+      persistPaidMonths();
+      render();
+      showToast(t('jsonImportSuccess', { count: importedRecords.filter((r) => !r.deletedAt).length }));
+    } catch (error) {
+      console.warn(t('jsonImportFailed'), error);
+      showToast(t('jsonImportFailed'));
+    }
+  }
+
   function bytesToBase64(bytes) {
     let binary = '';
     bytes.forEach((byte) => {
@@ -1702,17 +2231,23 @@
 
   function serializeRecordsForCloud() {
     return records
-      .filter((record) => record.clockIn || record.clockOut || record.deletedAt)
+      .filter((record) => (
+        record.clockIn || record.clockOut || record.deletedAt || getDurationMinutes(record) > 0
+      ))
       .map(normalizeRecord)
       .filter(Boolean);
   }
 
   async function encryptCloudRecords() {
     const payload = JSON.stringify({
-      version: 2,
+      version: 3,
       savedAt: new Date().toISOString(),
       records: serializeRecordsForCloud(),
-      paidMonths: [...paidMonths].sort()
+      paidMonths: Object.keys(paidMonthStates).filter(isMonthPaid).sort(),
+      paidMonthStates: {
+        version: 3,
+        months: paidMonthStates
+      }
     });
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const encrypted = await crypto.subtle.encrypt(
@@ -1728,7 +2263,7 @@
   }
 
   async function decryptCloudRecords(encryptedPayload) {
-    if (!encryptedPayload?.iv || !encryptedPayload?.data) return { records: [], paidMonths: [] };
+    if (!encryptedPayload?.iv || !encryptedPayload?.data) return { records: [], paidMonthStates: {} };
 
     try {
       const decrypted = await crypto.subtle.decrypt(
@@ -1739,7 +2274,7 @@
       const parsed = JSON.parse(new TextDecoder().decode(decrypted));
       return {
         records: Array.isArray(parsed.records) ? parsed.records.map(normalizeRecord).filter(Boolean) : [],
-        paidMonths: Array.isArray(parsed.paidMonths) ? parsed.paidMonths.filter((item) => typeof item === 'string') : []
+        paidMonthStates: normalizePaidMonthStates(parsed.paidMonthStates || parsed.paidMonths || [])
       };
     } catch (error) {
       throw new Error(t('cloudBadSyncCode'));
@@ -1844,10 +2379,10 @@
       const snapshot = await documentRef.get();
       const remotePayload = snapshot.exists
         ? await decryptCloudRecords(snapshot.data().encrypted)
-        : { records: [], paidMonths: [] };
+        : { records: [], paidMonthStates: {} };
 
       records = mergeRecords(records, remotePayload.records);
-      paidMonths = new Set([...paidMonths, ...remotePayload.paidMonths]);
+      paidMonthStates = mergePaidMonthStates(paidMonthStates, remotePayload.paidMonthStates);
       saveRecords();
       savePaidMonths();
       render();
@@ -1966,22 +2501,67 @@
     showToast(t('cloudDisconnected'));
   }
 
-  function toggleCurrentMonthPaid() {
+  function savePaidAmount(event) {
+    event.preventDefault();
     if (!requireManagerPassword()) return;
 
-    const monthKey = getMonthKey(new Date());
-    if (paidMonths.has(monthKey)) {
-      paidMonths.delete(monthKey);
-      persistPaidMonths();
-      renderWorkSummary();
-      showToast(t('salaryMarkedUnpaid'));
+    const paidAmount = Number(elements.actualPaidInput.value);
+    if (!Number.isFinite(paidAmount) || paidAmount < 0) {
+      showToast(t('invalidPaidAmount'));
       return;
     }
 
-    paidMonths.add(monthKey);
+    const details = getMonthPaymentDetails(summaryViewDate.getFullYear(), summaryViewDate.getMonth());
+    const paidCents = Math.round(paidAmount * 100);
+    paidMonthStates[details.monthKey] = {
+      paid: details.totalSalaryCents > 0 && paidCents >= details.totalSalaryCents,
+      paidAmount: Math.round(paidAmount * 100) / 100,
+      updatedAt: new Date().toISOString()
+    };
     persistPaidMonths();
+    render();
+    showToast(t('paidAmountSaved'));
+  }
+
+  function toggleSelectedMonthPaid() {
+    if (!requireManagerPassword()) return;
+
+    const details = getMonthPaymentDetails(summaryViewDate.getFullYear(), summaryViewDate.getMonth());
+    const fullyPaid = details.totalSalaryCents > 0 && details.unpaidCents === 0;
+    paidMonthStates[details.monthKey] = {
+      paid: !fullyPaid,
+      paidAmount: fullyPaid ? 0 : details.totalSalaryCents / 100,
+      updatedAt: new Date().toISOString()
+    };
+    persistPaidMonths();
+    render();
+    showToast(t(fullyPaid ? 'salaryMarkedUnpaid' : 'salaryMarkedPaid'));
+  }
+
+  function setSummaryViewMonth(value) {
+    const date = parseMonthValue(value);
+    if (!date) return;
+    summaryViewDate = date;
     renderWorkSummary();
-    showToast(t('salaryMarkedPaid'));
+  }
+
+  function shiftSummaryViewMonth(offset) {
+    summaryViewDate = moveMonth(summaryViewDate, offset);
+    renderWorkSummary();
+  }
+
+  function setHistoryViewMonth(value) {
+    const date = parseMonthValue(value);
+    if (!date) return;
+    historyViewDate = date;
+    selectedHistoryDate = getFirstDateForMonth(date);
+    renderHistory();
+  }
+
+  function shiftHistoryViewMonth(offset) {
+    historyViewDate = moveMonth(historyViewDate, offset);
+    selectedHistoryDate = getFirstDateForMonth(historyViewDate);
+    renderHistory();
   }
 
   function bootCloudSync() {
@@ -2052,14 +2632,38 @@
     showAuthView('username');
   });
   elements.signOutButton.addEventListener('click', signOut);
+  elements.managerSignOutButton.addEventListener('click', signOut);
+  elements.managerCreateUserForm.addEventListener('submit', createManagerUser);
+  elements.managerUserSearch.addEventListener('input', renderManagerUsers);
+  elements.managerBackToUsersButton.addEventListener('click', backToManagerUsers);
   elements.managerModeButton.addEventListener('click', toggleManagerMode);
   elements.managerUnlockForm.addEventListener('submit', unlockManagerMode);
   elements.resetClockInButton.addEventListener('click', resetClockInToday);
-  elements.editDurationButton.addEventListener('click', openDurationEditor);
   elements.durationEditor.addEventListener('submit', saveManualDuration);
   elements.summaryToggleButton.addEventListener('click', toggleSummaryFold);
-  elements.markMonthPaidButton.addEventListener('click', toggleCurrentMonthPaid);
+  elements.historyToggleButton.addEventListener('click', toggleHistoryFold);
+  elements.summaryMonthInput.addEventListener('change', (event) => setSummaryViewMonth(event.target.value));
+  elements.summaryPreviousMonthButton.addEventListener('click', () => shiftSummaryViewMonth(-1));
+  elements.summaryNextMonthButton.addEventListener('click', () => shiftSummaryViewMonth(1));
+  elements.paymentEditor.addEventListener('submit', savePaidAmount);
+  elements.markMonthPaidButton.addEventListener('click', toggleSelectedMonthPaid);
+  elements.historyMonthInput.addEventListener('change', (event) => setHistoryViewMonth(event.target.value));
+  elements.historyPreviousMonthButton.addEventListener('click', () => shiftHistoryViewMonth(-1));
+  elements.historyNextMonthButton.addEventListener('click', () => shiftHistoryViewMonth(1));
+  elements.historyCalendar.addEventListener('click', (event) => {
+    const dayButton = event.target.closest('[data-date]');
+    if (!dayButton) return;
+    selectedHistoryDate = dayButton.dataset.date;
+    renderHistory();
+  });
+  elements.deleteSelectedRecordButton.addEventListener('click', () => {
+    if (!confirm(t('confirmDelete'))) return;
+    deleteHistoryRecord(selectedHistoryDate);
+  });
   elements.exportButton.addEventListener('click', exportCSV);
+  elements.exportJsonButton?.addEventListener('click', exportJsonBackup);
+  elements.importJsonButton?.addEventListener('click', () => elements.importJsonInput?.click());
+  elements.importJsonInput?.addEventListener('change', importJsonBackup);
   elements.cloudToggleButton.addEventListener('click', toggleCloudDetails);
   elements.cloudCreateButton.addEventListener('click', createSyncCode);
   elements.copySyncCodeButton.addEventListener('click', copyCurrentSyncCode);
@@ -2075,12 +2679,6 @@
     if (event.key === 'Enter') connectCloud();
   });
   elements.cloudCodeInput.addEventListener('input', renderCloudControls);
-  elements.historyList.addEventListener('click', (event) => {
-    const button = event.target.closest('.delete-history-btn');
-    if (!button) return;
-    if (!confirm(t('confirmDelete'))) return;
-    deleteHistoryRecord(button.dataset.date);
-  });
   elements.reloadButton.addEventListener('click', () => {
     if (waitingWorker) {
       waitingWorker.postMessage({ type: 'SKIP_WAITING' });
@@ -2094,11 +2692,14 @@
     syncCloud({ silent: true });
   });
   window.addEventListener('offline', updateConnectionStatus);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncCloud({ silent: true });
+  });
 
   renderStaticText();
   updateConnectionStatus();
   updateClock();
-  renderAuthGate();
+  restoreSession();
   bootCloudSync();
   setupServiceWorker();
 

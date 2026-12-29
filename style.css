@@ -9,6 +9,7 @@
   --blue: #0a84ff;
   --blue-strong: #0066cc;
   --green: #34c759;
+  --red: #ff3b30;
   --orange: #ff9f0a;
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
   --radius-large: 28px;
@@ -205,6 +206,150 @@ button:disabled {
   margin-top: 18px;
 }
 
+.manager-shell {
+  width: min(100%, 920px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(24px + var(--safe-top)) 18px calc(32px + var(--safe-bottom));
+}
+
+.manager-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.manager-dashboard-copy {
+  max-width: 620px;
+  margin-top: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.manager-dashboard {
+  display: grid;
+  gap: 16px;
+}
+
+.manager-create-card,
+.manager-users-card {
+  padding: 22px;
+}
+
+.manager-user-count {
+  display: grid;
+  min-width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--blue-strong);
+  background: rgba(10, 132, 255, 0.12);
+  font-size: 18px;
+}
+
+.manager-create-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.manager-create-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 720;
+}
+
+.manager-create-form .primary-button {
+  min-width: 126px;
+}
+
+.manager-users-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.manager-search {
+  width: min(100%, 280px);
+}
+
+.manager-user-list {
+  display: grid;
+  gap: 10px;
+}
+
+.manager-user-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card-strong);
+}
+
+.manager-user-identity {
+  min-width: 0;
+}
+
+.manager-user-identity strong {
+  display: block;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-user-meta {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.manager-user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.manager-empty {
+  padding: 30px 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.manager-user-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(52, 199, 89, 0.32);
+  border-radius: 18px;
+  background: rgba(52, 199, 89, 0.1);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.manager-user-banner strong {
+  color: var(--text);
+}
+
+.manager-user-banner .text-button {
+  margin-right: auto;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -332,7 +477,7 @@ h2 {
 
 .history-card {
   margin-top: 16px;
-  padding: 20px;
+  overflow: hidden;
 }
 
 .summary-card {
@@ -447,6 +592,10 @@ h2 {
   color: var(--muted);
   font-size: 13px;
   font-weight: 720;
+}
+
+.duration-editor .date-field {
+  grid-column: 1 / -1;
 }
 
 .duration-editor button {
@@ -771,6 +920,14 @@ h2 {
   padding: 0 20px 20px;
 }
 
+.history-details {
+  padding: 0 20px 20px;
+}
+
+.history-details > .toolbar-buttons {
+  margin-bottom: 14px;
+}
+
 .period-summary-grid {
   display: grid;
   gap: 12px;
@@ -812,6 +969,11 @@ h2 {
   background: rgba(52, 199, 89, 0.12);
 }
 
+.pay-status.partial {
+  color: var(--blue-strong);
+  background: rgba(10, 132, 255, 0.1);
+}
+
 .summary-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -843,15 +1005,61 @@ h2 {
   overflow-wrap: anywhere;
 }
 
-.month-calendar {
+.calendar-toolbar {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.calendar-nav-button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--blue-strong);
+  background: var(--card-strong);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.month-picker {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.month-picker .cloud-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+}
+
+.month-calendar,
+.history-calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-top: 12px;
 }
 
+.calendar-weekday {
+  min-width: 0;
+  padding: 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 760;
+  text-align: center;
+}
+
 .calendar-day {
   display: grid;
+  width: 100%;
   aspect-ratio: 1;
   min-width: 0;
   place-items: center;
@@ -863,15 +1071,71 @@ h2 {
   font-weight: 760;
 }
 
-.calendar-day.worked {
+.calendar-day.worked,
+.calendar-day.paid {
   border-color: rgba(52, 199, 89, 0.52);
   color: #ffffff;
   background: var(--green);
 }
 
+.calendar-day.unpaid {
+  border-color: rgba(255, 59, 48, 0.6);
+  color: #ffffff;
+  background: var(--red);
+}
+
 .calendar-day.placeholder {
   border-color: transparent;
   background: transparent;
+}
+
+.history-calendar-day {
+  cursor: pointer;
+}
+
+.history-calendar-day.selected {
+  position: relative;
+  z-index: 1;
+  border-color: var(--blue-strong);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.28);
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.calendar-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.legend-swatch.paid {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.legend-swatch.unpaid {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+.legend-swatch.default {
+  background: rgba(128, 128, 128, 0.08);
 }
 
 .year-calendar {
@@ -915,6 +1179,73 @@ h2 {
 .pay-toggle-button {
   width: 100%;
   margin-top: 12px;
+}
+
+.payment-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.payment-editor label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.history-browser {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.history-calendar {
+  margin-top: 0;
+}
+
+.selected-record {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.selected-record-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.selected-record h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+.selected-record-empty {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.history-duration-editor {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.record-editor-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.record-editor-actions .save-record-button {
+  flex: 1;
 }
 
 .empty-state {
@@ -993,8 +1324,7 @@ h2 {
     align-items: flex-end;
   }
 
-  .today-card,
-  .history-card {
+  .today-card {
     padding: 16px;
   }
 
@@ -1003,6 +1333,10 @@ h2 {
   }
 
   .summary-details {
+    padding: 0 16px 16px;
+  }
+
+  .history-details {
     padding: 0 16px 16px;
   }
 
@@ -1058,6 +1392,34 @@ h2 {
 }
 
 @media (max-width: 460px) {
+  .manager-header,
+  .manager-users-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .manager-create-form,
+  .manager-user-row {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-search {
+    width: 100%;
+  }
+
+  .manager-user-actions {
+    justify-content: stretch;
+  }
+
+  .manager-user-actions .text-button {
+    flex: 1;
+  }
+
+  .manager-user-banner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
   .section-heading.compact {
     align-items: stretch;
     flex-direction: column;
@@ -1101,6 +1463,10 @@ h2 {
     grid-template-columns: 1fr;
   }
 
+  .payment-editor {
+    grid-template-columns: 1fr;
+  }
+
   .period-panel-heading {
     align-items: stretch;
     flex-direction: column;
@@ -1108,5 +1474,10 @@ h2 {
 
   .pay-status {
     align-self: start;
+  }
+
+  .record-editor-actions {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 }

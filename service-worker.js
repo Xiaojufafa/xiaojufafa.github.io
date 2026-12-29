@@ -1,4 +1,4 @@
-const CACHE_NAME = 'work-clock-cache-v1.5.1';
+const CACHE_NAME = 'work-clock-cache-v3.0.0';
 
 const APP_SHELL = [
   './',
@@ -45,6 +45,7 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = requestUrl.origin === self.location.origin;
 
   if (!sameOrigin) return;
+  if (requestUrl.pathname.startsWith('/api/')) return;
 
   event.respondWith(networkFirst(request));
 });
