@@ -209,39 +209,40 @@ function render() {
 }
 
 const today = () => `<div id="today" data-lang="${lang}"><section class="stage" data-stage><div class="sky">${skin.scene()}<header><div><h1 id="hi"></h1><p id="st"></p></div><span class="syncdot"></span></header></div>
-  <div class="ground"><div class="timer num" id="timer" role="timer"></div><div class="goalbar"><i></i></div><p id="goal"></p><button class="punch" data-a="punch"></button></div></section>
+  <div class="ground"><div class="timer num" id="timer" role="timer"></div><p id="earn" class="num"></p><button class="punch" data-a="punch"></button></div></section>
   <div class="body"><div class="warn" id="long" hidden><span></span><button class="btn" data-a="fix">${t('fix')}</button></div>
   <section><div class="head"><h2>${t('segs')}</h2><button class="link" id="editT" data-a="editToday">${t('edit')}</button></div><div id="segs"></div></section>
   <section><div class="head"><h2>${t('week')}</h2><span class="soft" id="wsum"></span></div><div class="week"></div></section></div></div>`;
-const orb = (min, goal, label) => `<span class="orb ${min >= goal * 60 ? 'full' : ''}" style="--f:${min > 0 ? Math.min(1, .42 + (.58 * min) / (goal * 60)).toFixed(2) : 0}"><i></i><b>${label}</b></span>`;
+// 工时不固定，大小按这段时间里最长的一天来比
+const orb = (min, max, label) => `<span class="orb" style="--f:${min > 0 ? (.42 + (.58 * min) / Math.max(max, 60)).toFixed(2) : 0}"><i></i><b>${label}</b></span>`;
 const segRow = (s, key) => `<div class="seg num"><span>${L.hm(s.in)} – ${s.out ? L.hm(s.out) + (L.dayKey(new Date(s.out)) > key ? ` <small class="soft">${t('nextDay')}</small>` : '') : t('now')}</span><span class="soft">${dur(L.minutes({ sessions: [s] }))}</span></div>`;
 
 function todayState() {
   const open = L.openDay(S.days), key = open || L.dayKey(), d = S.days[key], done = !open && (d?.sessions?.length || d?.manual);
-  return { open, key, d, done, goal: S.profile?.goal || 8 };
+  return { open, key, d, done };
 }
 function live(jump) {
-  const { open, d, done, goal } = todayState(), now = Date.now();
+  const { open, d, done } = todayState(), now = Date.now();
   // 上班中按秒算，数字才会每秒跳动
   const secs = open ? Math.floor(d.sessions.reduce((s, x) => s + Math.max(0, (x.out ? Date.parse(x.out) : now) - Date.parse(x.in)), 0) / 1000) : L.minutes(d) * 60;
-  const m = Math.floor(secs / 60), p = Math.min(1, m / (goal * 60));
+  const m = Math.floor(secs / 60), rate = S.profile?.rate || 0;
   $('#timer').innerHTML = `${Math.floor(m / 60)}:${L.pad(m % 60)}${open ? `<small>${L.pad(secs % 60)}</small>` : ''}`;
-  $('.goalbar i').style.width = p * 100 + '%';
-  $('#goal').textContent = m >= goal * 60 ? t('goalOver', { h: dur(m - goal * 60) }) : t('goalLeft', { h: dur(goal * 60 - m) });
+  $('#earn').textContent = rate && m ? t('earnToday', { m: money(L.cents(m, rate)) }) : '';
   const st = $('[data-stage]'), first = open && L.hm(L.openOf(d).in);
   st.dataset.sky = open ? 'day' : done ? 'dusk' : 'dawn'; st.classList.toggle('lit', !!open);
-  $('#st').textContent = open ? (p >= 1 ? t('stGoal') : t('stWork', { t: first })) : done ? t(p >= .5 ? 'stDone' : 'stRest') : t('stIdle');
-  skin.place(st, open ? 'work' : done ? 'done' : 'idle', p, jump);
+  $('#st').textContent = open ? t('stWork', { t: first }) : done ? t('stDone') : t('stIdle');
+  skin.place(st, open ? 'work' : done ? 'done' : 'idle', m / 60, jump);
 }
 function fillToday(jump) {
-  const h = new Date().getHours(), { open, key, d, done, goal } = todayState();
+  const h = new Date().getHours(), { open, key, d, done } = todayState();
   $('#hi').textContent = t(h < 11 ? 'hiAm' : h < 13 ? 'hiNoon' : h < 18 ? 'hiPm' : 'hiEve', { name: S.profile.name });
   const [c, l] = syncLabel(), dot = $('.syncdot'); dot.className = 'syncdot ' + c; dot.textContent = l;
   const b = $('.punch'); b.textContent = t(open ? 'clockOut' : done ? 'again' : 'clockIn'); b.classList.toggle('out', !!open);
   $('#segs').innerHTML = d?.sessions?.length ? d.sessions.map((s) => segRow(s, key)).join('') : `<p class="soft" style="margin-top:8px">${d?.manual ? dur(d.manual) : t('noSegs')}</p>`;
   $('#long').hidden = !(open && Date.now() - Date.parse(L.openOf(d).in) > 16 * 36e5); $('#long span').textContent = t(S.admin ? 'long' : 'longAsk'); $('#long .btn').hidden = !S.admin; $('#editT').hidden = !S.admin;
   const td = L.dayKey(), mon = L.addDays(td, -((L.toDate(td).getDay() + 6) % 7)); let sum = 0, n = 0;
-  $('.week').innerHTML = Array.from({ length: 7 }, (_, i) => { const k = L.addDays(mon, i), m = L.minutes(S.days[k]); sum += m; n += m > 0; return `<div class="${k === td ? 'isnow' : ''}">${orb(m, goal, fdate(k, { weekday: 'narrow' }))}<span class="soft num">${m ? (m / 60).toFixed(1) : '–'}</span></div>`; }).join('');
+  const longest = Math.max(...Array.from({ length: 7 }, (_, i) => L.minutes(S.days[L.addDays(mon, i)])));
+  $('.week').innerHTML = Array.from({ length: 7 }, (_, i) => { const k = L.addDays(mon, i), m = L.minutes(S.days[k]); sum += m; n += m > 0; return `<div class="${k === td ? 'isnow' : ''}">${orb(m, longest, fdate(k, { weekday: 'narrow' }))}<span class="soft num">${m ? (m / 60).toFixed(1) : '–'}</span></div>`; }).join('');
   $('#wsum').textContent = t('weekSum', { h: dur(sum), d: n });
   live(jump);
 }
@@ -249,10 +250,11 @@ function fillToday(jump) {
 const monthBar = () => `<div class="monthbar"><button data-a="prev" aria-label="${t('prev')}">‹</button><h2>${fmonth(S.month)}</h2><button data-a="next" aria-label="${t('next')}" ${S.month >= L.dayKey().slice(0, 7) ? 'disabled style="opacity:.4"' : ''}>›</button></div>`;
 function records() {
   const v = cur(), M = L.month(v.days, S.month, v.profile.rate), first = S.month + '-01', lead = (L.toDate(first).getDay() + 6) % 7, n = L.toDate(L.addMonths(S.month, 1)).getTime(), td = L.dayKey();
+  const longest = Math.max(0, ...M.list.map((d) => d.min));
   let cells = '';
   for (let i = 0; i < 7; i++) cells += `<span>${fdate(L.addDays('2024-01-01', i), { weekday: 'narrow' })}</span>`;
   for (let i = 0; i < lead; i++) cells += '<i></i>';
-  for (let k = first; L.toDate(k).getTime() < n; k = L.addDays(k, 1)) cells += `<button data-a="day" data-k="${k}" class="${k === td ? 'isnow' : ''}" ${k > td || (!S.admin && !v.days[k]) ? 'disabled' : ''} aria-label="${fdate(k)} ${dur(L.minutes(v.days[k]))}">${orb(L.minutes(v.days[k]), v.profile.goal || 8, +k.slice(8))}</button>`;
+  for (let k = first; L.toDate(k).getTime() < n; k = L.addDays(k, 1)) cells += `<button data-a="day" data-k="${k}" class="${k === td ? 'isnow' : ''}" ${k > td || (!S.admin && !v.days[k]) ? 'disabled' : ''} aria-label="${fdate(k)} ${dur(L.minutes(v.days[k]))}">${orb(L.minutes(v.days[k]), longest, +k.slice(8))}</button>`;
   return `<div class="top"><div>${monthBar()}<p class="big num">${dur(M.min)}</p><div class="stats"><span>${t('monthDays')} <b class="num">${t('days', { n: M.count })}</b></span><span>${t('avg')} <b class="num">${dur(M.count ? Math.round(M.min / M.count) : 0)}</b></span></div></div></div>
   <div class="body"><div class="two"><section><div class="cal">${cells}</div><p class="soft" style="margin-top:10px">${t(S.admin ? 'hintCal' : 'askAdmin')}</p></section>
   <section class="list">${M.list.length ? [...M.list].reverse().map((d) => `<button data-a="day" data-k="${d.key}"><span><b>${fdate(d.key)}</b><br><span class="soft num">${(v.days[d.key].sessions || []).map((s) => `${L.hm(s.in)}–${s.out ? L.hm(s.out) : t('now')}`).join('  ')}${v.days[d.key].edited ? ` (${t('edited')})` : ''}</span></span><b class="num">${dur(d.min)}</b></button>`).join('') : `<p class="soft">${t('noRec')}</p>`}</section></div>${v.me ? '' : `<section class="set">${importBox(v)}<div><button class="btn quiet" data-a="${v.profile.hidden ? 'unhide' : 'hideUser'}">${t(v.profile.hidden ? 'unhide' : 'hideUser')}</button></div></section>`}</div>`;
@@ -290,14 +292,14 @@ function me() {
   <div class="body">${S.user.verified ? '' : `<div class="warn" style="flex-wrap:wrap"><span class="grow">${t('verifyLead')}</span><span class="row" style="flex-wrap:wrap"><button class="btn" data-a="verify">${t('verifySend')}</button><button class="btn quiet" data-a="verified">${t('verifyDone')}</button></span></div>`}
   <div class="two"><section class="set"><h2>${t('account')}</h2>
     <form id="fMe" class="set"><div><label for="mName">${t('name')}</label><input id="mName" maxlength="40" value="${esc(p.name)}"></div>
-    <div><label for="mGoal">${t('goal')} (${t('hours')})</label><input id="mGoal" type="number" inputmode="decimal" min="1" max="24" step="0.5" value="${p.goal}"></div><button class="btn" style="justify-self:start">${t('save')}</button></form>
+    <button class="btn" style="justify-self:start">${t('save')}</button></form>
     ${skin.only ? '' : `<div><label>${t('language')}</label><div class="pick" style="margin-top:6px"><button class="btn quiet" data-a="zh" aria-pressed="${lang === 'zh'}">中文</button><button class="btn quiet" data-a="en" aria-pressed="${lang === 'en'}">English</button></div></div>`}</section>
   <section class="set"><h2>${t('data')}</h2>${importBox(mine())}
     <div class="row" style="flex-wrap:wrap"><button class="btn quiet" data-a="json">${t('exportJson')}</button><button class="btn quiet" data-a="csv">${t('exportCsv')}</button></div>
     <button class="btn bad" style="justify-self:start;margin-top:10px" data-a="logout">${t('logout')}</button>${store.demo ? `<p class="demo">${t('demo')}</p>` : ''}</section></div></div>`;
 }
 function wireMe() {
-  $('#fMe').onsubmit = (e) => { e.preventDefault(); const name = $('#mName').value.trim(), goal = Number($('#mGoal').value); if (!name) return toast(t('eName')); if (!(goal > 0 && goal <= 24)) return $('#mGoal').focus(); store.setProfile(S.user.uid, { name, goal }); toast(t('saved')); };
+  $('#fMe').onsubmit = (e) => { e.preventDefault(); const name = $('#mName').value.trim(); if (!name) return toast(t('eName')); store.setProfile(S.user.uid, { name }); toast(t('saved')); };
 }
 function wireFile() {
   if (!$('#file')) return;

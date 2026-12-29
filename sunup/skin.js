@@ -7,7 +7,9 @@ export const skin = {
   text: { zh: {}, en: {} },
   scene: () => `<i class="stars"></i><b class="cloud" style="left:8%;top:44%"></b><b class="cloud" style="right:4%;top:30%"></b><div class="sunny"></div>${HILLS}`,
   auth: (root, f) => set(root.querySelector('.sunny'), 68, 26 + 28 * f, 128),
-  place(root, state, p, jump) {
+  // h 是今天的工时。没有固定目标：太阳越走越慢，不会到头
+  place(root, state, h, jump) {
+    const p = 1 - Math.exp(-h / 5);
     const el = root.querySelector('.sunny'); if (jump) el.style.transition = 'none';
     const at = state === 'work' ? .14 + .66 * p : state === 'done' ? .96 : .5, up = state === 'work' ? 1 : state === 'done' ? 0 : .1;
     set(el, 12 + 76 * at, 20 + up * 34 * Math.sin(Math.PI * at), state === 'work' ? 104 : 132);

@@ -20,8 +20,8 @@ export const skin = {
   only: 'zh',
   colors: ['#ff7fa3', '#ffd45e', '#93dcab', '#c3b2f7', '#fff'],
   text: {
-    zh: { app: '桃桃打卡', authLead: '桃桃在等你回来呀', authSub: '打打卡、种种花，工资也算得清清楚楚', stIdle: '桃桃还在睡，叫醒她吧', stWork: '{t} 出门，正在回家的路上', stGoal: '花都开啦，今天超棒', stDone: '到家啦，好好休息', stRest: '先歇一会儿，待会儿接着走',
-      noSegs: '还没有打卡。按下“上班”，桃桃就起床出发。', sumTitle: '到家啦！', goalLeft: '再走 {h} 就到目标', goalOver: '比目标多走了 {h}', teamLead: '大家的小花园' },
+    zh: { app: '桃桃打卡', authLead: '桃桃在等你回来呀', authSub: '打打卡、种种花，工资也算得清清楚楚', stIdle: '桃桃还在睡，叫醒她吧', stWork: '{t} 出门，正在回家的路上', stDone: '到家啦，好好休息', 
+      noSegs: '还没有打卡。按下“上班”，桃桃就起床出发。', sumTitle: '到家啦！', teamLead: '大家的小花园' },
     en: {}
   },
   sticker: `<div class="sticker" data-mood="glad">${MOMO}</div>`,
@@ -31,12 +31,14 @@ export const skin = {
     const el = root.querySelector('.sunny'); el.style.setProperty('--x', '50%'); el.style.setProperty('--s', '138px');
     root.querySelectorAll('.fl').forEach((x, i) => x.classList.toggle('on', i < f * 8));
   },
-  place(root, state, p, jump) {
+  // h 是今天的工时：每满一小时开一朵花，桃桃慢慢往家走
+  place(root, state, h, jump) {
+    const p = 1 - Math.exp(-h / 5);
     const el = root.querySelector('.sunny'); if (jump) el.style.transition = 'none';
-    mood(root, state === 'work' ? (p >= 1 ? 'glad' : 'walk') : state === 'done' ? 'home' : 'sleep');
+    mood(root, state === 'work' ? 'walk' : state === 'done' ? 'home' : 'sleep');
     el.style.setProperty('--x', (state === 'work' ? 14 + 58 * p : state === 'done' ? 62 : 50) + '%');
     el.style.setProperty('--s', state === 'work' ? '104px' : '126px');
-    root.querySelectorAll('.fl').forEach((x, i) => x.classList.toggle('on', state !== 'idle' && p * 8 >= i + 1 - 1e-9));
+    root.querySelectorAll('.fl').forEach((x, i) => x.classList.toggle('on', state !== 'idle' && h >= i + 1));
     if (jump) { el.offsetWidth; el.style.transition = ''; }
   }
 };

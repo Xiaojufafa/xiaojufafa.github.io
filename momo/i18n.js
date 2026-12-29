@@ -6,7 +6,7 @@ const zh = {
   ePunchNet: '打卡需要联网，连上网络后再按一次', ePunchDeny: '云端没有接受这次打卡。检查手机时间是不是自动设置，再试一次', ePunchChanged: '另一台设备刚刚打过卡，已经更新',
   verifyLead: '邮箱还没有验证', verifySend: '发送验证邮件', verifySent: '验证邮件已发到 {email}。点开邮件里的链接，再回到这里', verifyDone: '我验证好了', verifyNot: '还没有验证成功，先点开邮件里的链接', verified: '邮箱验证好了',
   importOld: '导入旧版备份', importHint: '选择旧版“导出备份”的 JSON 文件，导入到 {name} 的记录', importLocal: '导入到 {name}', importLocalHint: '这台设备上有旧版打卡留下的 {n} 天记录', oldAsk: '这台设备上有旧版打卡留下的 {n} 天记录。先导出，再发给管理员导入。', oldSave: '导出旧记录',
-  app: '向阳打卡', login: '登录', register: '注册', name: '名字', email: '邮箱', password: '密码',
+  earnToday: '今天已赚 {m}', app: '向阳打卡', login: '登录', register: '注册', name: '名字', email: '邮箱', password: '密码',
   namePh: '大家怎么称呼你', emailPh: 'you@example.com', passPh: '至少 8 位', show: '显示', hidePw: '隐藏',
   doLogin: '登录', doRegister: '创建账号', forgot: '忘记密码', wait: '请稍等…',
   authLead: '每一天，从日出开始', authSub: '记下工时，算好工资，换台设备接着用。',
@@ -17,9 +17,9 @@ const zh = {
   demo: '试用版：账号和记录只存在这个浏览器里，不会同步',
   today: '今天', records: '记录', pay: '收入', me: '我的',
   hiAm: '早上好，{name}', hiNoon: '中午好，{name}', hiPm: '下午好，{name}', hiEve: '晚上好，{name}',
-  stIdle: '太阳等你叫醒', stWork: '{t} 开始，正在发光', stGoal: '今天的目标达成了', stDone: '今天辛苦了，好好休息', stRest: '休息中，回来接着发光',
+  stIdle: '太阳等你叫醒', stWork: '{t} 开始，正在发光', stDone: '今天辛苦了，好好休息', 
   clockIn: '上班', clockOut: '下班', again: '继续上班',
-  segs: '今天的时段', noSegs: '还没有打卡。按下“上班”，太阳就升起来。', now: '进行中', week: '这一周', weekSum: '{h}，出勤 {d} 天', edit: '修改', goalLeft: '离目标还有 {h}', goalOver: '超过目标 {h}',
+  segs: '今天的时段', noSegs: '还没有打卡。按下“上班”，太阳就升起来。', now: '进行中', week: '这一周', weekSum: '{h}，出勤 {d} 天', edit: '修改', 
   sumTitle: '收工！', sumBody: '今天工作了', sumEarn: '赚到 {m}', ok: '好的',
   fix: '改时间',
   prev: '上个月', next: '下个月', monthHours: '本月工时', monthDays: '出勤', days: '{n} 天', avg: '平均每天', noRec: '这个月还没有记录',
@@ -31,7 +31,7 @@ const zh = {
   
   
   working: '上班中', notWorking: '未上班', thisMonth: '本月 {h}', 
-  goal: '每日目标', hours: '小时', language: '语言', account: '账号', data: '数据', imported: '导入了 {n} 天，跳过已有的 {s} 天', importBad: '这个文件不是打卡备份', exportJson: '导出备份', exportCsv: '导出表格 CSV',
+  language: '语言', account: '账号', data: '数据', imported: '导入了 {n} 天，跳过已有的 {s} 天', importBad: '这个文件不是打卡备份', exportJson: '导出备份', exportCsv: '导出表格 CSV',
   logout: '退出登录', logoutWait: '还有记录没同步完，联网后再退出', sync: '已同步', syncing: '同步中', offline: '离线，联网后自动同步', local: '仅本机',
   csv: '日期,开始,结束,小时,收入', update: '有新版本', reload: '更新', h: '小时', m: '分'
 };
@@ -43,7 +43,7 @@ const en = {
   ePunchNet: 'Clocking needs a connection. Reconnect and press again', ePunchDeny: 'The cloud didn’t accept that. Check that your device sets its time automatically, then try again', ePunchChanged: 'Another device just clocked. This one is now up to date',
   verifyLead: 'Your email isn’t verified yet', verifySend: 'Send verification email', verifySent: 'Email sent to {email}. Open the link in it, then come back here', verifyDone: 'I’ve verified', verifyNot: 'Not verified yet. Open the link in the email first', verified: 'Email verified',
   importOld: 'Import old backup', importHint: 'Choose a JSON backup from the old app to add to {name}’s records', importLocal: 'Import to {name}', importLocalHint: 'This device has {n} days from the old app', oldAsk: 'This device has {n} days from the old app. Export them and send the file to the admin.', oldSave: 'Export old records',
-  app: 'Sunup', login: 'Log in', register: 'Sign up', name: 'Name', email: 'Email', password: 'Password',
+  earnToday: '{m} earned today', app: 'Sunup', login: 'Log in', register: 'Sign up', name: 'Name', email: 'Email', password: 'Password',
   namePh: 'What people call you', emailPh: 'you@example.com', passPh: 'At least 8 characters', show: 'Show', hidePw: 'Hide',
   doLogin: 'Log in', doRegister: 'Create account', forgot: 'Forgot password', wait: 'One moment…',
   authLead: 'Every day starts with a sunrise', authSub: 'Track hours, see your pay, pick up on any device.',
@@ -54,9 +54,9 @@ const en = {
   demo: 'Trial version: accounts and records stay in this browser and don’t sync',
   today: 'Today', records: 'Records', pay: 'Pay', me: 'Me',
   hiAm: 'Good morning, {name}', hiNoon: 'Good afternoon, {name}', hiPm: 'Good afternoon, {name}', hiEve: 'Good evening, {name}',
-  stIdle: 'The sun is waiting for you', stWork: 'Shining since {t}', stGoal: 'You reached today’s goal', stDone: 'Great work today. Rest well', stRest: 'On a break. Come back and shine',
+  stIdle: 'The sun is waiting for you', stWork: 'Shining since {t}', stDone: 'Great work today. Rest well', 
   clockIn: 'Clock in', clockOut: 'Clock out', again: 'Clock in again',
-  segs: 'Today’s shifts', noSegs: 'No shifts yet. Clock in and the sun comes up.', now: 'now', week: 'This week', weekSum: '{h} over {d} days', edit: 'Edit', goalLeft: '{h} to go', goalOver: '{h} past your goal',
+  segs: 'Today’s shifts', noSegs: 'No shifts yet. Clock in and the sun comes up.', now: 'now', week: 'This week', weekSum: '{h} over {d} days', edit: 'Edit', 
   sumTitle: 'That’s a wrap!', sumBody: 'You worked', sumEarn: 'and earned {m}', ok: 'Done',
   fix: 'Fix time',
   prev: 'Previous month', next: 'Next month', monthHours: 'Hours this month', monthDays: 'Days worked', days: '{n} days', avg: 'Daily average', noRec: 'No records this month',
@@ -68,7 +68,7 @@ const en = {
   
   
   working: 'Working', notWorking: 'Off', thisMonth: '{h} this month', 
-  goal: 'Daily goal', hours: 'hours', language: 'Language', account: 'Account', data: 'Data', imported: 'Imported {n} days, skipped {s} already here', importBad: 'That file isn’t a clock backup', exportJson: 'Export backup', exportCsv: 'Export CSV',
+  language: 'Language', account: 'Account', data: 'Data', imported: 'Imported {n} days, skipped {s} already here', importBad: 'That file isn’t a clock backup', exportJson: 'Export backup', exportCsv: 'Export CSV',
   logout: 'Log out', logoutWait: 'Some records haven’t synced. Reconnect before logging out', sync: 'Synced', syncing: 'Syncing', offline: 'Offline. Syncs when you reconnect', local: 'This device only',
   csv: 'Date,Start,End,Hours,Pay', update: 'New version ready', reload: 'Update', h: 'h', m: 'm'
 };
