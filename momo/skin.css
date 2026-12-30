@@ -1,12 +1,12 @@
 @font-face{font-family:Fredoka;src:url(./fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
-@font-face{font-family:KuaiLe;src:url(./fonts/kuaile.woff2) format('woff2');font-display:swap;unicode-range:U+2E80-9FFF,U+FF00-FFEF}
 :root{
   --ink:#4a2038;--dawn:#ffdbe6;--soft:#8a4a69;--paper:#fff1f5;--mist:#ffe6ee;--line:#ffd0de;
   --sun:#ff9dba;--hill:#ffb3c9;--hill2:#ff7fa3;--rose:#c4214f;--deep:#f07a9d;--note:#fff3c4;--halo:#ffd3df;--veil:#5c1f3f99;
   --onhill:#5c1f3f;--ondusk:#4a1d5c;--c-rec:#ffc2d4;--c-pay:#ffe08a;--c-team:#bdebc8;--c-me:#d5c8fb;
   --spring:cubic-bezier(.3,1.7,.5,1);--glide:cubic-bezier(.45,.05,.2,1);--pop:#e23d6e;
+  --face:Fredoka,Yuan;
   color-scheme:light}
-h1,h2,.btn,.punch,.tabs button,nav button,label{font-family:Fredoka,KuaiLe,"PingFang SC","Noto Sans SC",sans-serif;font-synthesis:none}
+h1,h2,.btn,.punch,.tabs button,nav button,label{font-family:Fredoka,Yuan,"PingFang SC",sans-serif;font-synthesis:none}
 h2{font-size:22px}.btn{font-size:17px}label{font-size:17px}
 
 /* 场景 */
@@ -78,7 +78,7 @@ nav svg{width:23px;height:23px}nav button{gap:7px}nav button::before{height:31px
 [data-pet=corgi] .poke .momo{animation:wiggle .28s ease-in-out 5!important}@keyframes wiggle{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 [data-pet=snow] .poke .hd{animation:tilt 1.400s var(--glide)!important}[data-pet=snow] .poke .momo{animation:none!important}@keyframes tilt{35%,70%{transform:rotate(16deg)}}
 [data-pet=lab] .poke .tail{animation:wag .18s linear 10!important}
-.say{position:absolute;left:50%;bottom:102%;width:max-content;max-width:190px;padding:7px 14px;background:#fff;border:3px solid var(--ink);border-radius:18px;font:16px/1.3 KuaiLe,"PingFang SC",sans-serif;transform:translateX(-50%) scale(0);transform-origin:50% 120%;transition:transform .4s var(--spring);pointer-events:none;z-index:5}
+.say{position:absolute;left:50%;bottom:102%;width:max-content;max-width:190px;padding:7px 14px;background:#fff;border:3px solid var(--ink);border-radius:18px;font:700 16px/1.3 Yuan,"PingFang SC",sans-serif;transform:translateX(-50%) scale(0);transform-origin:50% 120%;transition:transform .4s var(--spring);pointer-events:none;z-index:5}
 .say::after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
 .poke .say{transform:translateX(-50%) scale(1)}.poke .zz{visibility:hidden}
 .pal{position:absolute;bottom:20%;width:58px;transform:translateY(12px) scale(0);transform-origin:50% 100%;transition:transform .8s var(--spring)}
@@ -96,7 +96,7 @@ nav svg{width:23px;height:23px}nav button{gap:7px}nav button::before{height:31px
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .picks button{display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border:3px solid var(--line);border-radius:20px;background:radial-gradient(circle,#fff9 0 3px,#0000 3.500px) 0 0/16px 16px,var(--c,#fff3c4);transition:transform .3s var(--spring)}
 .picks button:active{transform:scale(.94)}.picks [aria-pressed=true]{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
-.picks .faceico{width:62px}.picks b{font:18px/1.2 KuaiLe,"PingFang SC",sans-serif}.picks small{font-size:13px}
+.picks .faceico{width:62px}.picks b{font:700 18px/1.2 Yuan,"PingFang SC",sans-serif}.picks small{font-size:13px}
 .mix{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:64px}.mix .faceico{width:31px}
 @media(min-width:900px){.pal{width:92px}.auth .pal{width:70px}}
 .picks button:first-child{grid-column:1/-1;grid-auto-flow:column;justify-content:center;align-items:center;gap:14px}.mix{grid-template-columns:repeat(4,1fr);width:auto}.mix .faceico{width:40px}
