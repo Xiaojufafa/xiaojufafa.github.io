@@ -1,7 +1,7 @@
 @font-face{font-family:Fredoka;src:url(./fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:KuaiLe;src:url(./fonts/kuaile.woff2) format('woff2');font-display:swap;unicode-range:U+2E80-9FFF,U+FF00-FFEF}
 :root{
-  --ink:#5c1f3f;--soft:#8a4a69;--paper:#fff1f5;--mist:#ffe6ee;--line:#ffd0de;
+  --ink:#4a2038;--dawn:#ffdbe6;--soft:#8a4a69;--paper:#fff1f5;--mist:#ffe6ee;--line:#ffd0de;
   --sun:#ff9dba;--hill:#ffb3c9;--hill2:#ff7fa3;--rose:#c4214f;--deep:#f07a9d;--note:#fff3c4;--halo:#ffd3df;--veil:#5c1f3f99;
   --onhill:#5c1f3f;--ondusk:#4a1d5c;--c-rec:#ffc2d4;--c-pay:#ffe08a;--c-team:#bdebc8;--c-me:#d5c8fb;
   --spring:cubic-bezier(.3,1.7,.5,1);--glide:cubic-bezier(.45,.05,.2,1);--pop:#e23d6e;
@@ -11,7 +11,7 @@ h2{font-size:22px}.btn{font-size:17px}label{font-size:17px}
 
 /* 场景 */
 .sky{position:relative;overflow:hidden;background:var(--sky);transition:background 1.4s var(--glide)}
-[data-sky=dawn]{--sky:#ffdbe6}[data-sky=day]{--sky:#c5edf7}[data-sky=dusk]{--sky:#d3c6fa}
+[data-sky=dawn]{--sky:var(--dawn)}[data-sky=day]{--sky:#c5edf7}[data-sky=dusk]{--sky:#d3c6fa}
 .dots{position:absolute;inset:0;background:radial-gradient(circle,#fff 0 5px,#0000 5.500px) 0 0/54px 54px,radial-gradient(circle,#fff 0 3px,#0000 3.500px) 27px 27px/54px 54px;opacity:.75}
 .lawn{position:absolute;inset:auto -4% -1px;height:25%;background:var(--hill);border-top:5px solid var(--ink);border-radius:50% 50% 0 0/40px 40px 0 0}
 .sunny{position:absolute;left:var(--x,50%);bottom:12%;width:var(--s,120px);transform:translateX(-50%);transition:left 1.600s var(--glide),width .7s var(--spring),bottom .7s var(--spring);z-index:2}
@@ -34,7 +34,7 @@ h2{font-size:22px}.btn{font-size:17px}label{font-size:17px}
 .house{position:absolute;right:3%;bottom:17%;width:112px}.auth .house{display:none}
 .fl{position:absolute;bottom:7%;width:25px;z-index:3;overflow:visible}.fl:nth-of-type(odd){bottom:3%}
 .fl .bl{transform:scale(0);transform-origin:30px 46px;transition:transform .8s var(--spring)}.fl.on .bl{transform:none}.fl .bud{transition:opacity .3s}.fl.on .bud{opacity:0}
-.burst .sky{overflow:visible;z-index:5}.burst .sky::after{content:"";position:absolute;left:50%;bottom:30%;width:10px;height:10px;border-radius:50%;background:#ff9dba;animation:bloom .75s var(--glide) forwards;z-index:9}@keyframes bloom{to{transform:scale(340)}}
+.burst .sky{overflow:visible;z-index:5}.burst .sky::after{content:"";position:absolute;left:50%;bottom:30%;width:10px;height:10px;border-radius:50%;background:var(--sun);animation:bloom .75s var(--glide) forwards;z-index:9}@keyframes bloom{to{transform:scale(340)}}
 
 /* 贴纸感：粗描边、波浪边、格子布 */
 .auth .sky h1{font-size:clamp(30px,8vw,54px)}.auth .sky p{color:var(--ink);z-index:4;font-size:15px;bottom:9px;text-align:center}
@@ -42,7 +42,7 @@ h2{font-size:22px}.btn{font-size:17px}label{font-size:17px}
 .panel form .btn#go,.punch{background:var(--pop);color:#fff}
 input:not([type=file]),select{border-width:3px;border-radius:20px}
 .tabs{border:3px solid var(--ink);background:#fff}
-.btn{border:3px solid var(--ink);background:var(--pop);color:#fff}.btn.sun{background:#ffb0c7}.btn.quiet{background:#fff}.btn.bad{background:#fff;color:var(--rose);border-color:var(--rose)}.btn.quiet,.btn.sun{color:var(--ink)}
+.btn{border:3px solid var(--ink);background:var(--pop);color:#fff}.btn.sun{background:var(--sun)}.btn.quiet{background:#fff}.btn.bad{background:#fff;color:var(--rose);border-color:var(--rose)}.btn.quiet,.btn.sun{color:var(--ink)}
 .ground{padding-top:4px}.punch{border:4px solid var(--ink);box-shadow:0 7px 0 var(--ink);font-size:27px;font-weight:600}.punch:active{box-shadow:0 1px 0 var(--ink)}.punch.out{background:#fff;color:var(--ink)}
 .ground::after,.top::after{content:"";position:absolute;inset:auto 0 -13px;height:14px;background:radial-gradient(circle at 14px 0,var(--edge,var(--hill)) 13px,#0000 13.500px) repeat-x 0 0/28px 14px;z-index:1}
 .top{position:relative;--edge:var(--topc,var(--c-rec));background:repeating-linear-gradient(90deg,#ffffff5c 0 16px,#0000 16px 32px),repeating-linear-gradient(#ffffff5c 0 16px,#0000 16px 32px),var(--topc,var(--c-rec))}
@@ -51,16 +51,52 @@ input:not([type=file]),select{border-width:3px;border-radius:20px}
 .warn,.demo{border:3px dashed var(--ink)}
 .monthbar button{border:3px solid var(--ink)}
 nav{border-top:3px solid var(--ink)}nav button::before{border:2px solid var(--ink)}
-.orb i{background:#ffa3bd;border-radius:0;-webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat;width:calc(var(--f)*104%);height:calc(var(--f)*104%);
+.orb i{background:var(--sun);border-radius:0;-webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat;width:calc(var(--f)*104%);height:calc(var(--f)*104%);
   --heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 94C20 72 3 54 3 32 3 6 38-2 50 20 62-2 97 6 97 32 97 54 80 72 50 94Z'/%3E%3C/svg%3E")}
 .meter{border:3px solid var(--ink);height:26px;background:#fff}.meter i{background:#7fd39b}
-.bars i{background:#ff9dba;border:2px solid var(--ink)}
-.face{border:3px solid var(--ink);background:#fff}.face.on{background:#ff9dba}
-dialog{border:4px solid var(--ink)}.wrapup .disc{background:#ff9dba;box-shadow:0 0 0 12px #ffd3df,0 0 0 26px #fff0f4}
+.bars i{background:var(--sun);border:2px solid var(--ink)}
+.face{border:3px solid var(--ink);background:#fff}.face.on{background:var(--sun)}
+dialog{border:4px solid var(--ink)}.wrapup .disc{background:var(--sun);box-shadow:0 0 0 12px var(--halo),0 0 0 26px var(--mist)}
 #toast{border-radius:26px}.ray{width:22px;height:20px;border-radius:0;--h:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 3 50 3 30 3 4 38-4 50 18 62-4 97 4 97 30 97 50 80 66 50 88Z'/%3E%3C/svg%3E");-webkit-mask:var(--h) center/contain no-repeat;mask:var(--h) center/contain no-repeat}
-.syncdot.wait::before{background:#ffd45e}.boot{background:#ffdbe6}
+.syncdot.wait::before{background:#ffd45e}.boot{background:var(--dawn)}
 @media(min-width:900px){nav{border-top:0;border-right:3px solid var(--ink)}.stage .ground::after{display:none}.sunny{zoom:1.350}.auth .sky p{font-size:19px;bottom:40px}.house{width:170px}.fl{width:38px}.two{gap:28px}}
 @media(prefers-reduced-motion:reduce){.fl.on .bl{transform:none}}
 nav svg{width:23px;height:23px}nav button{gap:7px}nav button::before{height:31px;top:1px}
-.pick .btn.quiet[aria-pressed=true]{background:#ffb0c7}
+.pick .btn.quiet[aria-pressed=true]{background:var(--sun)}
 .wrapup{gap:26px}.sticker{width:104px;margin-bottom:-14px}
+
+/* 小伙伴们 */
+.sunny{cursor:pointer}.momo,.mini{overflow:visible;display:block}
+.tail{animation:wag .9s ease-in-out infinite}[data-mood=sleep] .sunny .tail,[data-mood=home] .sunny .tail{animation-duration:3s}@keyframes wag{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-9deg)}}
+[data-mood=walk] .momo{animation:trot .8s ease-in-out infinite}@keyframes trot{50%{transform:translateY(-5px) rotate(-1.500deg)}}
+.hd{transform-origin:170px 120px}[data-mood=walk] .momo .hd{animation:bob .8s ease-in-out infinite}@keyframes bob{50%{transform:rotate(3deg)}}
+.sticker .momo{animation:hop .9s var(--glide) infinite}
+/* 点一下：每位的反应都不一样 */
+.poke .momo{animation:hop .55s var(--glide) 2!important}
+[data-pet=dachs] .poke .momo{animation:stretch 1.100s var(--glide)!important}@keyframes stretch{40%{transform:scale(1.280,.860)}65%{transform:scale(.920,1.060)}}
+[data-pet=poodle] .poke .momo{animation:twirl 1.100s var(--glide)!important}@keyframes twirl{to{transform:rotateY(360deg)}}
+[data-pet=corgi] .poke .momo{animation:wiggle .28s ease-in-out 5!important}@keyframes wiggle{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+[data-pet=snow] .poke .hd{animation:tilt 1.400s var(--glide)!important}[data-pet=snow] .poke .momo{animation:none!important}@keyframes tilt{35%,70%{transform:rotate(16deg)}}
+[data-pet=lab] .poke .tail{animation:wag .18s linear 10!important}
+.say{position:absolute;left:50%;bottom:102%;width:max-content;max-width:190px;padding:7px 14px;background:#fff;border:3px solid var(--ink);border-radius:18px;font:16px/1.3 KuaiLe,"PingFang SC",sans-serif;transform:translateX(-50%) scale(0);transform-origin:50% 120%;transition:transform .4s var(--spring);pointer-events:none;z-index:5}
+.say::after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
+.poke .say{transform:translateX(-50%) scale(1)}.poke .zz{visibility:hidden}
+.pal{position:absolute;bottom:20%;width:58px;transform:translateY(12px) scale(0);transform-origin:50% 100%;transition:transform .8s var(--spring)}
+.pal:nth-child(1){left:3%;bottom:18%}.pal:nth-child(2){left:20%;bottom:21%}.pal:nth-child(3){right:26%;bottom:22%}.pal:nth-child(4){right:3%}
+.stage .pal:nth-child(3){left:36%;right:auto;bottom:22.500%}
+.pal.on{transform:none}.pal.on .mini{animation:trot 1s ease-in-out infinite}.pal:nth-child(2) .mini{animation-delay:.3s!important}.pal:nth-child(3) .mini{animation-delay:.6s!important}
+.auth .pal{bottom:27%;width:60px}.auth .pal:nth-child(1){left:1%}.auth .pal:nth-child(2){left:16%}.auth .pal:nth-child(3){right:16%}.auth .pal:nth-child(4){right:1%}
+.mini .open,.mini .shut,.mini .calmm,.mini .cap,.faceico .open,.faceico .shut,.faceico .calmm,.faceico .cap{display:none}
+/* 月历贴纸 */
+.faceico{display:block;overflow:visible}
+.orb .faceico{position:absolute;inset:0;margin:auto;width:calc(var(--f)*98%);height:calc(var(--f)*98%)}
+.orb:has(.faceico) b{position:absolute;right:-1px;bottom:-3px;min-width:21px;padding:0 4px;font-size:12px;line-height:17px;background:#fff;border:2px solid var(--ink);border-radius:9px;text-align:center}
+.cal{row-gap:9px}
+/* 选小伙伴 */
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.picks button{display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border:3px solid var(--line);border-radius:20px;background:radial-gradient(circle,#fff9 0 3px,#0000 3.500px) 0 0/16px 16px,var(--c,#fff3c4);transition:transform .3s var(--spring)}
+.picks button:active{transform:scale(.94)}.picks [aria-pressed=true]{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.picks .faceico{width:62px}.picks b{font:18px/1.2 KuaiLe,"PingFang SC",sans-serif}.picks small{font-size:13px}
+.mix{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:64px}.mix .faceico{width:31px}
+@media(min-width:900px){.pal{width:92px}.auth .pal{width:70px}}
+.picks button:first-child{grid-column:1/-1;grid-auto-flow:column;justify-content:center;align-items:center;gap:14px}.mix{grid-template-columns:repeat(4,1fr);width:auto}.mix .faceico{width:40px}

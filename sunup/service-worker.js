@@ -1,5 +1,5 @@
 // 离线可用：联网时取最新文件，断网时用缓存。改版时把版本号加一
-const CACHE = 'xiangyang-4';
+const CACHE = 'xiangyang-5';
 const FILES = ['./', './index.html', './styles.css', './skin.css', './skin.js', './app.js', './config.js', './i18n.js', './logic.js', './cloud.js', './vendor/firebase.js', './fonts/fredoka.woff2', './manifest.json', './icons/sunup-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('xiangyang-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

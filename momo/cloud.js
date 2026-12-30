@@ -1,4 +1,4 @@
-// 正式版存储层：Firebase 登录 + Firestore 实时同步。所有版本（向阳、桃桃）共用同一份数据
+// 正式版存储层：Firebase 登录 + Firestore 实时同步。所有版本（向阳、文文）共用同一份数据
 import * as fb from './vendor/firebase.js';
 
 const ms = (v) => (v == null ? null : typeof v === 'number' ? v : Date.parse(v));

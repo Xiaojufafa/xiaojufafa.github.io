@@ -214,7 +214,7 @@ const today = () => `<div id="today" data-lang="${lang}"><section class="stage" 
   <section><div class="head"><h2>${t('segs')}</h2><button class="link" id="editT" data-a="editToday">${t('edit')}</button></div><div id="segs"></div></section>
   <section><div class="head"><h2>${t('week')}</h2><span class="soft" id="wsum"></span></div><div class="week"></div></section></div></div>`;
 // 工时不固定，大小按这段时间里最长的一天来比
-const orb = (min, max, label) => `<span class="orb" style="--f:${min > 0 ? (.42 + (.58 * min) / Math.max(max, 60)).toFixed(2) : 0}"><i></i><b>${label}</b></span>`;
+const orb = (min, max, label, key) => `<span class="orb" style="--f:${min > 0 ? (.42 + (.58 * min) / Math.max(max, 60)).toFixed(2) : 0}">${min > 0 && skin.stamp ? skin.stamp(key) : '<i></i>'}<b>${label}</b></span>`;
 const segRow = (s, key) => `<div class="seg num"><span>${L.hm(s.in)} – ${s.out ? L.hm(s.out) + (L.dayKey(new Date(s.out)) > key ? ` <small class="soft">${t('nextDay')}</small>` : '') : t('now')}</span><span class="soft">${dur(L.minutes({ sessions: [s] }))}</span></div>`;
 
 function todayState() {
@@ -242,7 +242,7 @@ function fillToday(jump) {
   $('#long').hidden = !(open && Date.now() - Date.parse(L.openOf(d).in) > 16 * 36e5); $('#long span').textContent = t(S.admin ? 'long' : 'longAsk'); $('#long .btn').hidden = !S.admin; $('#editT').hidden = !S.admin;
   const td = L.dayKey(), mon = L.addDays(td, -((L.toDate(td).getDay() + 6) % 7)); let sum = 0, n = 0;
   const longest = Math.max(...Array.from({ length: 7 }, (_, i) => L.minutes(S.days[L.addDays(mon, i)])));
-  $('.week').innerHTML = Array.from({ length: 7 }, (_, i) => { const k = L.addDays(mon, i), m = L.minutes(S.days[k]); sum += m; n += m > 0; return `<div class="${k === td ? 'isnow' : ''}">${orb(m, longest, fdate(k, { weekday: 'narrow' }))}<span class="soft num">${m ? (m / 60).toFixed(1) : '–'}</span></div>`; }).join('');
+  $('.week').innerHTML = Array.from({ length: 7 }, (_, i) => { const k = L.addDays(mon, i), m = L.minutes(S.days[k]); sum += m; n += m > 0; return `<div class="${k === td ? 'isnow' : ''}">${orb(m, longest, fdate(k, { weekday: 'narrow' }), k)}<span class="soft num">${m ? (m / 60).toFixed(1) : '–'}</span></div>`; }).join('');
   $('#wsum').textContent = t('weekSum', { h: dur(sum), d: n });
   live(jump);
 }
@@ -254,7 +254,7 @@ function records() {
   let cells = '';
   for (let i = 0; i < 7; i++) cells += `<span>${fdate(L.addDays('2024-01-01', i), { weekday: 'narrow' })}</span>`;
   for (let i = 0; i < lead; i++) cells += '<i></i>';
-  for (let k = first; L.toDate(k).getTime() < n; k = L.addDays(k, 1)) cells += `<button data-a="day" data-k="${k}" class="${k === td ? 'isnow' : ''}" ${k > td || (!S.admin && !v.days[k]) ? 'disabled' : ''} aria-label="${fdate(k)} ${dur(L.minutes(v.days[k]))}">${orb(L.minutes(v.days[k]), longest, +k.slice(8))}</button>`;
+  for (let k = first; L.toDate(k).getTime() < n; k = L.addDays(k, 1)) cells += `<button data-a="day" data-k="${k}" class="${k === td ? 'isnow' : ''}" ${k > td || (!S.admin && !v.days[k]) ? 'disabled' : ''} aria-label="${fdate(k)} ${dur(L.minutes(v.days[k]))}">${orb(L.minutes(v.days[k]), longest, +k.slice(8), k)}</button>`;
   return `<div class="top"><div>${monthBar()}<p class="big num">${dur(M.min)}</p><div class="stats"><span>${t('monthDays')} <b class="num">${t('days', { n: M.count })}</b></span><span>${t('avg')} <b class="num">${dur(M.count ? Math.round(M.min / M.count) : 0)}</b></span></div></div></div>
   <div class="body"><div class="two"><section><div class="cal">${cells}</div><p class="soft" style="margin-top:10px">${t(S.admin ? 'hintCal' : 'askAdmin')}</p></section>
   <section class="list">${M.list.length ? [...M.list].reverse().map((d) => `<button data-a="day" data-k="${d.key}"><span><b>${fdate(d.key)}</b><br><span class="soft num">${(v.days[d.key].sessions || []).map((s) => `${L.hm(s.in)}–${s.out ? L.hm(s.out) : t('now')}`).join('  ')}${v.days[d.key].edited ? ` (${t('edited')})` : ''}</span></span><b class="num">${dur(d.min)}</b></button>`).join('') : `<p class="soft">${t('noRec')}</p>`}</section></div>${v.me ? '' : `<section class="set">${importBox(v)}<div><button class="btn quiet" data-a="${v.profile.hidden ? 'unhide' : 'hideUser'}">${t(v.profile.hidden ? 'unhide' : 'hideUser')}</button></div></section>`}</div>`;
@@ -290,7 +290,7 @@ function me() {
   const p = S.profile, [c, l] = syncLabel();
   return `<div class="top" style="--topc:var(--c-me)"><div><h1>${esc(p.name)}</h1><p>${esc(p.email)}${S.admin ? ` <b class="badge">${t('admin')}</b>` : ''}</p><span class="syncdot ${c}">${l}</span></div></div>
   <div class="body">${S.user.verified ? '' : `<div class="warn" style="flex-wrap:wrap"><span class="grow">${t('verifyLead')}</span><span class="row" style="flex-wrap:wrap"><button class="btn" data-a="verify">${t('verifySend')}</button><button class="btn quiet" data-a="verified">${t('verifyDone')}</button></span></div>`}
-  <div class="two"><section class="set"><h2>${t('account')}</h2>
+  ${skin.settings?.() || ''}<div class="two"><section class="set"><h2>${t('account')}</h2>
     <form id="fMe" class="set"><div><label for="mName">${t('name')}</label><input id="mName" maxlength="40" value="${esc(p.name)}"></div>
     <button class="btn" style="justify-self:start">${t('save')}</button></form>
     ${skin.only ? '' : `<div><label>${t('language')}</label><div class="pick" style="margin-top:6px"><button class="btn quiet" data-a="zh" aria-pressed="${lang === 'zh'}">中文</button><button class="btn quiet" data-a="en" aria-pressed="${lang === 'en'}">English</button></div></div>`}</section>
@@ -365,6 +365,7 @@ function act(e) {
   if (config.mode === 'demo') store = (await import('./demo.js')).createDemo(opt);
   else store = (await import('./cloud.js')).createCloud(config.firebase, opt);
   store.onUser((u) => { if (u) start(u); else { stop(); renderAuth(); } });
+  addEventListener('skinchange', () => { document.title = t('app'); if (S.user) render(); });
   for (const ev of ['online', 'offline']) addEventListener(ev, later);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { later(); checkVerified(); checkAdmin(); } });
   if (config.mode !== 'demo' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
